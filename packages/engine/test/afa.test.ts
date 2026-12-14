@@ -155,7 +155,7 @@ describe('depreciationSchedule – degressive § 7 Abs. 5a', () => {
     const acq = computeAcquisitionCosts(input);
     const elig = depreciationEligibility(input, acq);
     expect(elig.degressive.eligible).toBe(false);
-    expect(elig.degressive.reasons).toHaveLength(2);
+    expect(elig.degressive.reasons).toEqual(['Anschaffung nicht bis Ende des Fertigstellungsjahres']);
     expect(elig.effectiveMethod).toBe('linear');
     expect(elig.warnings.join()).toMatch(/linear verwendet/);
     expect(depreciationSchedule(input, acq, [], 1)[0]!.building).toBeCloseTo(4_313.2962, 6);
