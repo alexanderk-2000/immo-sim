@@ -199,7 +199,9 @@ export function depreciationSchedule(
       const yearOf7b = y - handover.year;
       const in7bPeriod = use7b && yearOf7b < s7b.years;
 
-      // § 7 Abs. 5a Satz 5 f. EStG: optional switch to linear, modelled as switch once it yields more.
+      // § 7 Abs. 5a Satz 7 f. EStG: switch to AfA in gleichen Jahresbeträgen is allowed; afterwards the AfA is
+      // "Restwert" × "nach Absatz 4 unter Berücksichtigung der Restnutzungsdauer maßgebender Prozentsatz",
+      // i. e. Restwert / Restnutzungsdauer. Modelled as switch in the first year in which that yields more.
       if (mode === 'degressive' && switchAllowed && remainingLife > 0 && 1 / remainingLife > degressiveRate) {
         mode = 'remainingLife';
       }

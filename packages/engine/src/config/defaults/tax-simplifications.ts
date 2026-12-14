@@ -21,14 +21,18 @@ export const INVENTORY_DEPRECIATION = {
 export const DEGRESSIVE_SWITCH = {
   value: { criterion: 'remainingUsefulLife' as const },
   meta: {
-    source: '§ 7 Abs. 5a Satz 5 f. EStG',
+    source:
+      '§ 7 Abs. 5a Satz 7 und 8 EStG (Wortlaut geprüft über dejure.org, Abruf 2026-12-14; gesetze-im-internet.de nicht erreichbar)',
     retrievedAt: '2026-12-14',
     validFrom: '2023-10-01',
     validTo: null,
-    status: 'uncertain',
+    status: 'verified',
     note:
-      'Gesetzeswortlaut nennt nach Übergang "Restwert und den nach Absatz 4 geltenden Prozentsatz" (Restwert × 3 %). ' +
-      'Modelliert ist die Verteilung auf die Restnutzungsdauer; vor Freigabe prüfen.',
+      'Satz 8: "Die weitere Absetzung für Abnutzung bemisst sich nach dem Übergang zur Absetzung für Abnutzung im Sinne ' +
+      'des Absatzes 4 vom Restwert und dem nach Absatz 4 unter Berücksichtigung der Restnutzungsdauer maßgebenden ' +
+      'Prozentsatz." → Restwert / Restnutzungsdauer (nicht Restwert × 3 %). Restnutzungsdauer = typisierte ' +
+      'Nutzungsdauer (33 1/3 J.) abzüglich abgelaufener Zeit. Wechselzeitpunkt (Modellannahme): erstes Jahr, in dem ' +
+      '1 / Restnutzungsdauer > 5 %.',
   },
 } as const satisfies { value: object; meta: ConfigMeta };
 

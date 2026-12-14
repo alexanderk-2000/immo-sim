@@ -60,7 +60,7 @@ export const DEGRESSIVE_AFA_5A = {
     /** Baubeginn (bzw. obligatorischer Kaufvertrag bei Erwerb bis Ende des Fertigstellungsjahres) im Zeitraum: */
     constructionStartFrom: '2023-10-01',
     constructionStartTo: '2029-09-30',
-    /** Wechsel zur linearen AfA zulässig (§ 7 Abs. 5a Satz 6 EStG). */
+    /** Wechsel zur linearen AfA zulässig (§ 7 Abs. 5a Satz 7 EStG). */
     switchToLinearAllowed: true,
   },
   meta: {
