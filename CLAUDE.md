@@ -47,12 +47,13 @@ Der Nutzer wünscht Arbeit mit Subagenten und jeweils passendem Modell:
 ## Qualitätskriterien
 
 - Engine-Testabdeckung ≥ 90 % (in `vitest.config.ts` erzwungen), inkl. Property-Tests (fast-check).
-- Jede Steuer-/Mietrechtsfunktion mit Grenzfall-Tests (15 %-Grenze, Verkauf Tag 3.650 vs. 3.651,
+- Jede Steuer-/Mietrechtsfunktion mit Grenzfall-Tests (15 %-Grenze, Verkauf am 10. Jahrestag vs. Folgetag, d. h. Tag 3.652 vs. 3.653 bzw. mit drei Schaltjahren 3.653 vs. 3.654 (§§ 187, 188 BGB),
   Kappungsgrenze nach 36 Monaten).
 - Keine stillen Annahmen: jeder Default im UI sichtbar und überschreibbar.
 
 ## Phasen
 
+- **Arbeitsmodus:** Phasen werden parallel bearbeitet (Wunsch des Nutzers); Modulverträge in `docs/engine-contracts.md`.
 - **Phase 0 – Setup & Datenmodell** ✅: Monorepo, zod-Schema `ScenarioInput`, `YearState`, Fixture
   „Berlin-ETW 2-Zimmer“, Stub `simulateDeterministic`.
 - **Phase 1 – Deterministische Engine**: `finance/loan.ts`, `rent/lease.ts`, `capex/components.ts`, `tax/afa.ts`,
