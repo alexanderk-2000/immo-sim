@@ -64,13 +64,14 @@ export const DEGRESSIVE_AFA_5A = {
     switchToLinearAllowed: true,
   },
   meta: {
-    source:
-      '§ 7 Abs. 5a EStG i. d. F. Wachstumschancengesetz v. 27.03.2024; Verlängerung bis 30.09.2029',
+    source: '§ 7 Abs. 5a EStG i. d. F. Wachstumschancengesetz v. 27.03.2024 (BGBl. 2024 I Nr. 108)',
     retrievedAt: '2026-12-14',
     validFrom: '2023-10-01',
     validTo: '2029-09-30',
     status: 'uncertain',
-    note: 'Verlängerung des Förderzeitraums auf Baubeginn bis 30.09.2029 vor Phase 1 gegen BGBl. prüfen.',
+    note:
+      '5 % für 6 Jahre; Baubeginn 01.10.2023–30.09.2029 bzw. wirksamer Kaufvertrag in diesem Zeitraum und Erwerb bis ' +
+      'Ende des Fertigstellungsjahres. Laut Sekundärquelle (Haufe) bestätigt; Gesetzeswortlaut noch direkt prüfen.',
   },
 } as const satisfies { value: object; meta: ConfigMeta };
 
@@ -87,16 +88,19 @@ export const SPECIAL_AFA_7B = {
     /** Bemessungsgrundlage höchstens je m² Wohnfläche. */
     maxBasisPerSqm: 4_000,
     requiresEfficiencyHouse40: true,
+    /** Qualitätssiegel Nachhaltiges Gebäude (QNG) erforderlich. */
+    requiresQngSeal: true,
     /** Wohnung muss im Jahr der Anschaffung/Herstellung und in den folgenden 9 Jahren entgeltlich zu Wohnzwecken vermietet werden. */
     rentalCommitmentYears: 10,
   },
   meta: {
-    source: '§ 7b EStG i. d. F. Wachstumschancengesetz v. 27.03.2024',
+    source:
+      '§ 7b EStG i. d. F. Wachstumschancengesetz v. 27.03.2024 (gesetze-im-internet.de/estg/__7b.html)',
     retrievedAt: '2026-12-14',
     validFrom: '2023-01-01',
     validTo: '2029-09-30',
-    status: 'uncertain',
-    note: 'Zeitraum Bauantrag bis 30.09.2029 und Grenzwerte vor Phase 1 gegen Primärquelle prüfen.',
+    status: 'verified',
+    note: 'Fenster 2 (Bauantrag 01.01.2023–30.09.2029). Fenster 1 (01.09.2018–31.12.2021) nicht modelliert.',
   },
 } as const satisfies { value: object; meta: ConfigMeta };
 

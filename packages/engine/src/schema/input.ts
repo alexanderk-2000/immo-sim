@@ -158,7 +158,7 @@ export const purchaseSchema = z.object({
 export const operatingCostsSchema = z.object({
   /** Non-recoverable part of the Hausgeld excl. reserve and management, € per month. */
   nonRecoverableHousingFee: nonNegMoney,
-  /** Contribution to the WEG maintenance reserve, € per month (Werbungskosten erst bei Verausgabung für Erhaltung – BFH-Rspr.; Aktenzeichen in Phase 1 verifizieren). */
+  /** Contribution to the WEG maintenance reserve, € per month (Werbungskosten erst bei Verausgabung durch die WEG, BFH v. 14.01.2025, IX R 19/24). */
   maintenanceReserveContribution: nonNegMoney,
   /** WEG administration fee, € per month. */
   wegManagementFee: nonNegMoney,

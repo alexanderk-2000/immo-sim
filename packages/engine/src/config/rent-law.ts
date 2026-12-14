@@ -38,11 +38,14 @@ export const RENT_LAW = {
 export const RENT_CONTROL_SUNSET = {
   value: { federalAuthorizationUntil: '2029-12-31' },
   meta: {
-    source: 'Gesetz zur Verlängerung der Mietpreisbremse (2025), § 556d Abs. 2 Satz 4 BGB',
+    source:
+      'Gesetz zur Verlängerung der Mietpreisbremse (BT 26.06.2025, BR 11.07.2025, in Kraft 23.07.2025), § 556d Abs. 2 BGB',
     retrievedAt: '2026-12-14',
-    validFrom: '2025-07-01',
+    validFrom: '2025-07-23',
     validTo: '2029-12-31',
-    status: 'uncertain',
-    note: 'Simulation über 2029 hinaus: Fortgeltung ist Annahme (Szenario-Flag). Landesverordnungen je Gemeinde prüfen.',
+    status: 'verified',
+    note:
+      'BGBl.-Fundstelle nachtragen. Simulation über 2029 hinaus: Fortgeltung ist Annahme (Szenario-Flag). ' +
+      'Landesverordnungen je Gemeinde prüfen.',
   },
 } as const satisfies { value: object; meta: ConfigMeta };

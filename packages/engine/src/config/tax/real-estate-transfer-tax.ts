@@ -98,8 +98,11 @@ export const TRANSFER_TAX_RATES: readonly TransferTaxRate[] = [
     state: 'SN',
     rate: 0.055,
     meta: {
-      ...common('2023-01-01', 'Sächsisches GrESt-Satzgesetz', 'uncertain'),
-      note: 'Sekundärquellen widersprüchlich (3,5 % vs. 5,5 %); 5,5 % seit 01.01.2023 laut Gesetz – gegen Primärquelle prüfen.',
+      ...common(
+        '2023-01-01',
+        'Sächsisches GrESt-Satzgesetz v. 20.12.2022 (revosax.sachsen.de/vorschrift/19800)',
+      ),
+      note: 'Anhebung von 3,5 % auf 5,5 %. Einige Sekundärquellen nennen fälschlich 3,5 % bzw. 5,0 %.',
     },
   },
   { state: 'ST', rate: 0.05, meta: common('2012-03-01', 'GrESt-Satzgesetz Sachsen-Anhalt') },

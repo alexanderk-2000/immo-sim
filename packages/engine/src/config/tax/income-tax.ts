@@ -72,9 +72,10 @@ export const INCOME_TAX_TARIFFS: readonly IncomeTaxTariff[] = [
       validTo: null,
       status: 'uncertain',
       note:
-        'Für 2026 verifiziert. Ab 2027 wird dieser Tarif fortgeschrieben, weil das Einkommensteuerreformgesetz 2027 ' +
-        '(BT-Drs. 21/8235: Grundfreibetrag 12.564 € in 2027 / 12.900 € in 2028, 45 % ab 250.000 €, neue 47 %-Zone ab ' +
-        '280.000 €) Stand 14.12.2026 noch nicht als verkündet bestätigt ist. Formelkoeffizienten nach Verkündung nachtragen.',
+        'Für 2026 verifiziert. Ab 2027 fortgeschrieben: Einkommensteuerreformgesetz 2027 (BT-Drs. 21/8235) ist Stand ' +
+        '14.12.2026 nicht verabschiedet (nur BR-Stellungnahme 16.10.2026, Gegenäußerung BT-Drs. 21/8823). Entwurf VZ 2027: ' +
+        'Grundfreibetrag 12.564 €, Zonen bis 17.799 / 70.600 / 249.999 / 279.999, 47 % ab 280.000 € – sechs Zonen, ' +
+        'Tarifstruktur muss nach Verkündung erweitert werden.',
     },
   },
 ];
