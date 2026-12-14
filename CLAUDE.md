@@ -44,6 +44,16 @@ Der Nutzer wünscht Arbeit mit Subagenten und jeweils passendem Modell:
 - **haiku**: mechanische Aufgaben (Umbenennungen, Formatierung, Fixtures abtippen, Doku-Pflege).
   Parallele Subagenten nur auf getrennten Modulen/Dateien; Hauptsession integriert und prüft.
 
+### Zusatzfunktionen (Nutzerwunsch, Welle 3)
+
+- **Datenraum & Exposé** (`/datenraum`): Upload mehrerer Dokumente → Claude API (`claude-opus-5-5`, Files API,
+  Structured Outputs) schlägt Eingaben mit Quellenzitat vor; Nutzer prüft und übernimmt. Server-Route nötig
+  (API-Key `ANTHROPIC_API_KEY` als Vercel-Env-Variable) – bewusste Ausnahme vom „kein Server-Roundtrip“-Prinzip,
+  das nur für die Rechenengine gilt.
+- **3D-Zwilling** (`/zwilling`): Grundrisse + Fotos → parametrisches 3D-Modell (Räume, Wände, Öffnungen) mit
+  three.js/react-three-fiber; Wohnfläche nach WoFlV und Bauteilzustand können ins Szenario übernommen werden.
+  Rekonstruktion aus Plänen, kein Aufmaß/keine Photogrammetrie.
+
 ## Qualitätskriterien
 
 - Engine-Testabdeckung ≥ 90 % (in `vitest.config.ts` erzwungen), inkl. Property-Tests (fast-check).
