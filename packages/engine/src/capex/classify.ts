@@ -45,9 +45,14 @@ function eventDate(e: CapexEvent, handoverDate: string): string {
   return assumed > handoverDate ? assumed : handoverDate;
 }
 
-function countsTowardTest(e: CapexEvent, handoverDate: string, windowEndExclusive: string): boolean {
+function countsTowardTest(
+  e: CapexEvent,
+  handoverDate: string,
+  windowEndExclusive: string,
+): boolean {
   if (e.kind !== 'maintenance' || e.routine) return false;
-  if (e.paidFromWegReserve && !WEG_RESERVE_TREATMENT.value.countsTowardAcquisitionRelatedTest) return false;
+  if (e.paidFromWegReserve && !WEG_RESERVE_TREATMENT.value.countsTowardAcquisitionRelatedTest)
+    return false;
   const d = eventDate(e, handoverDate);
   return d >= handoverDate && d < windowEndExclusive;
 }
@@ -111,7 +116,8 @@ export function classifyCapex(events: CapexEvent[], opts: ClassifyCapexOptions):
     // WEG reserve: cash already flowed with the monthly contributions; deductible when spent (BFH IX R 19/24).
     if (!e.paidFromWegReserve) row.cashOut += e.amount;
 
-    const acquisitionRelated = test.exceeded && countsTowardTest(e, handoverDate, windowEndExclusive);
+    const acquisitionRelated =
+      test.exceeded && countsTowardTest(e, handoverDate, windowEndExclusive);
     if (e.kind === 'improvement' || acquisitionRelated) {
       row.capitalized += e.amount;
     } else if (e.routine || distributionYears === 1) {

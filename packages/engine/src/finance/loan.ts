@@ -31,7 +31,10 @@ export interface LoanOptions {
   specialRepayment?: (calendarYear: number, trancheId: string) => number;
 }
 
-export type FinancingLoanOptions = Omit<LoanOptions, 'followUpFixedRatePeriodYears' | 'followUpRepaymentRate'>;
+export type FinancingLoanOptions = Omit<
+  LoanOptions,
+  'followUpFixedRatePeriodYears' | 'followUpRepaymentRate'
+>;
 
 export interface FinancingSchedule {
   byTranche: Record<string, LoanYear[]>;
@@ -98,8 +101,7 @@ export function amortizeTranche(tranche: Tranche, opts: LoanOptions): LoanYear[]
   const firstMonth = Math.min(...months);
   const lastDisbursementMonth = Math.max(...months);
 
-  const termEnd =
-    tranche.type === 'annuity' ? Infinity : firstMonth + 12 * tranche.termYears - 1;
+  const termEnd = tranche.type === 'annuity' ? Infinity : firstMonth + 12 * tranche.termYears - 1;
   // Annuity / KfW repayment starts once the loan is fully disbursed (interest only during disbursement).
   const repaymentStart =
     tranche.type === 'annuity'
@@ -180,7 +182,8 @@ export function amortizeTranche(tranche: Tranche, opts: LoanOptions): LoanYear[]
 
     // 5. Commitment fee on the undisbursed amount while further disbursements are scheduled.
     if (m >= feeStart && m < lastDisbursementMonth) {
-      y.commitmentFees += Math.max(0, tranche.principal - cumulativeDisbursed) * tranche.commitmentFeeRateMonthly;
+      y.commitmentFees +=
+        Math.max(0, tranche.principal - cumulativeDisbursed) * tranche.commitmentFeeRateMonthly;
     }
 
     // 6. Interest and instalment at the end of the month.
@@ -253,6 +256,7 @@ export function amortizeFinancing(
       t.fixedRateEndedThisYear ||= ly.fixedRateEndedThisYear;
     });
   }
-  for (const t of total) t.nominalRate = t.closingBalance > 0 ? t.nominalRate / t.closingBalance : 0;
+  for (const t of total)
+    t.nominalRate = t.closingBalance > 0 ? t.nominalRate / t.closingBalance : 0;
   return { byTranche, total };
 }

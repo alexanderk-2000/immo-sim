@@ -149,8 +149,18 @@ describe('spearman / correlationRanking', () => {
   const x = new Float64Array(n);
   for (let i = 0; i < n; i++) x[i] = ((i * 37) % 101) + i / 1000;
   it('monotone transforms give ±1', () => {
-    expect(spearman(x, x.map((v) => Math.exp(v / 20)))).toBeCloseTo(1, 12);
-    expect(spearman(x, x.map((v) => -(v ** 3)))).toBeCloseTo(-1, 12);
+    expect(
+      spearman(
+        x,
+        x.map((v) => Math.exp(v / 20)),
+      ),
+    ).toBeCloseTo(1, 12);
+    expect(
+      spearman(
+        x,
+        x.map((v) => -(v ** 3)),
+      ),
+    ).toBeCloseTo(-1, 12);
   });
   it('ties, constants, NaN, short', () => {
     expect(spearman(f(1, 1, 2, 2), f(1, 1, 2, 2))).toBeCloseTo(1, 12);
@@ -189,16 +199,20 @@ describe('properties', () => {
     .map((a) => Float64Array.from(a));
   it('quantiles monotone in q, within [min, max]', () => {
     fc.assert(
-      fc.property(arr, fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { maxLength: 10 }), (v, qs) => {
-        const sorted = [...qs].sort((a, b) => a - b);
-        const r = quantiles(v, sorted);
-        const s = summary(v);
-        for (let i = 0; i < r.length; i++) {
-          expect(r[i]!).toBeGreaterThanOrEqual(s.min);
-          expect(r[i]!).toBeLessThanOrEqual(s.max);
-          if (i > 0) expect(r[i]!).toBeGreaterThanOrEqual(r[i - 1]!);
-        }
-      }),
+      fc.property(
+        arr,
+        fc.array(fc.double({ min: 0, max: 1, noNaN: true }), { maxLength: 10 }),
+        (v, qs) => {
+          const sorted = [...qs].sort((a, b) => a - b);
+          const r = quantiles(v, sorted);
+          const s = summary(v);
+          for (let i = 0; i < r.length; i++) {
+            expect(r[i]!).toBeGreaterThanOrEqual(s.min);
+            expect(r[i]!).toBeLessThanOrEqual(s.max);
+            if (i > 0) expect(r[i]!).toBeGreaterThanOrEqual(r[i - 1]!);
+          }
+        },
+      ),
     );
   });
   it('histogram counts sum to n', () => {

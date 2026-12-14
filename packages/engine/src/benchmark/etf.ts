@@ -36,7 +36,8 @@ export interface EtfParams {
 export function capitalIncomeTaxRate(churchRate: number | null): number {
   const k = churchRate ?? 0;
   const incomeTax =
-    CAPITAL_INCOME_TAX.value.flatTaxRate / (1 + CAPITAL_INCOME_SURCHARGES.value.churchTaxDeductionFactor * k);
+    CAPITAL_INCOME_TAX.value.flatTaxRate /
+    (1 + CAPITAL_INCOME_SURCHARGES.value.churchTaxDeductionFactor * k);
   return incomeTax * (1 + CAPITAL_INCOME_SURCHARGES.value.soliRate + k);
 }
 
@@ -68,7 +69,10 @@ function sellUnits(h: Holding, amount: number): void {
  * VP and withdrawal gains; it does not carry over. (4) Withdrawal losses are not carried forward.
  * (5) Withdrawals are capped at the fund value; the tax on realised gains is paid on top by selling further units.
  */
-export function simulateEtf(p: EtfParams): { years: EtfYear[]; liquidationValueAfterTax: number[] } {
+export function simulateEtf(p: EtfParams): {
+  years: EtfYear[];
+  liquidationValueAfterTax: number[];
+} {
   const rate = capitalIncomeTaxRate(p.churchRate);
   const factor = CAPITAL_INCOME_TAX.value.baseYieldFactor;
   const h: Holding = { value: p.initialInvestment, costBasis: p.initialInvestment, taxedVp: 0 };
@@ -88,7 +92,10 @@ export function simulateEtf(p: EtfParams): { years: EtfYear[]; liquidationValueA
       return (taxable - used) * rate;
     };
 
-    const vp = Math.max(0, Math.min(startValue * p.baseRate(calendarYear) * factor, endValue - startValue));
+    const vp = Math.max(
+      0,
+      Math.min(startValue * p.baseRate(calendarYear) * factor, endValue - startValue),
+    );
     h.taxedVp += vp;
     let taxPaid = taxOn(vp);
     sellUnits(h, taxPaid);
@@ -120,7 +127,11 @@ export function simulateEtf(p: EtfParams): { years: EtfYear[]; liquidationValueA
       closingValue: h.value,
     });
 
-    const liquidationTax = Math.max(0, Math.max(0, h.value - h.costBasis - h.taxedVp) * (1 - p.partialExemption) - allowance) * rate;
+    const liquidationTax =
+      Math.max(
+        0,
+        Math.max(0, h.value - h.costBasis - h.taxedVp) * (1 - p.partialExemption) - allowance,
+      ) * rate;
     liquidationValueAfterTax.push(h.value - liquidationTax);
   });
 

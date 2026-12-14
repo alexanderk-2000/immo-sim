@@ -79,7 +79,12 @@ function allocate(paths: number, years: number): MarketPaths {
   };
 }
 
-function run(sim: SimulationInput, out: MarketPaths, opts: MarketPathOptions, stochastic: boolean): MarketPaths {
+function run(
+  sim: SimulationInput,
+  out: MarketPaths,
+  opts: MarketPathOptions,
+  stochastic: boolean,
+): MarketPaths {
   const { paths, years } = out;
   const pr = sim.processes;
   const ir = pr.interestRate;
@@ -110,10 +115,19 @@ function run(sim: SimulationInput, out: MarketPaths, opts: MarketPathOptions, st
   const lnCrisisShock = Math.log(Math.max(1e-9, 1 + (rs?.crisisMultipleShock ?? 0)));
 
   const L = stochastic ? shockCholesky(sim.correlation) : new Float64Array(16);
-  const l00 = L[0]!, l10 = L[4]!, l11 = L[5]!, l20 = L[8]!, l21 = L[9]!, l22 = L[10]!;
-  const l30 = L[12]!, l31 = L[13]!, l32 = L[14]!, l33 = L[15]!;
+  const l00 = L[0]!,
+    l10 = L[4]!,
+    l11 = L[5]!,
+    l20 = L[8]!,
+    l21 = L[9]!,
+    l22 = L[10]!;
+  const l30 = L[12]!,
+    l31 = L[13]!,
+    l32 = L[14]!,
+    l33 = L[15]!;
 
-  const { interestRate, inflation, marketRentGrowth, priceMultiple, cpiIndex, rentIndex, regime } = out;
+  const { interestRate, inflation, marketRentGrowth, priceMultiple, cpiIndex, rentIndex, regime } =
+    out;
   for (let p = 0; p < paths; p++) {
     const rng = stochastic ? streamRng(sim.seed, p, RNG_STREAMS.market) : null;
     const regimeRng = regimeOn ? streamRng(sim.seed, p, RNG_STREAMS.regime) : null;
@@ -126,9 +140,15 @@ function run(sim: SimulationInput, out: MarketPaths, opts: MarketPathOptions, st
     let crisis = 0;
     const base = p * years;
     for (let t = 0; t < years; t++) {
-      let z0 = 0, z1 = 0, z2 = 0, z3 = 0;
+      let z0 = 0,
+        z1 = 0,
+        z2 = 0,
+        z3 = 0;
       if (rng !== null) {
-        const e0 = rng.normal(), e1 = rng.normal(), e2 = rng.normal(), e3 = rng.normal();
+        const e0 = rng.normal(),
+          e1 = rng.normal(),
+          e2 = rng.normal(),
+          e3 = rng.normal();
         z0 = l00 * e0;
         z1 = l10 * e0 + l11 * e1;
         z2 = l20 * e0 + l21 * e1 + l22 * e2;
@@ -173,10 +193,16 @@ function run(sim: SimulationInput, out: MarketPaths, opts: MarketPathOptions, st
   return out;
 }
 
-function dims(sim: SimulationInput, opts: MarketPathOptions, paths: number): { paths: number; years: number } {
+function dims(
+  sim: SimulationInput,
+  opts: MarketPathOptions,
+  paths: number,
+): { paths: number; years: number } {
   const years = opts.years ?? sim.horizonYears;
-  if (!Number.isInteger(paths) || paths < 1) throw new RangeError('paths must be a positive integer');
-  if (!Number.isInteger(years) || years < 1) throw new RangeError('years must be a positive integer');
+  if (!Number.isInteger(paths) || paths < 1)
+    throw new RangeError('paths must be a positive integer');
+  if (!Number.isInteger(years) || years < 1)
+    throw new RangeError('years must be a positive integer');
   return { paths, years };
 }
 
@@ -184,13 +210,19 @@ function dims(sim: SimulationInput, opts: MarketPathOptions, paths: number): { p
  * Correlated annual market paths. Path p uses only the substreams (seed, p, market) and
  * (seed, p, regime), so it is identical regardless of the total number of paths (Common Random Numbers).
  */
-export function simulateMarketPaths(sim: SimulationInput, opts: MarketPathOptions = {}): MarketPaths {
+export function simulateMarketPaths(
+  sim: SimulationInput,
+  opts: MarketPathOptions = {},
+): MarketPaths {
   const d = dims(sim, opts, opts.paths ?? sim.paths);
   return run(sim, allocate(d.paths, d.years), opts, true);
 }
 
 /** Deterministic base case: one path with all shocks set to zero and no crisis regime. */
-export function expectedMarketPath(sim: SimulationInput, opts: Omit<MarketPathOptions, 'paths'> = {}): MarketPaths {
+export function expectedMarketPath(
+  sim: SimulationInput,
+  opts: Omit<MarketPathOptions, 'paths'> = {},
+): MarketPaths {
   const d = dims(sim, opts, 1);
   return run(sim, allocate(d.paths, d.years), opts, false);
 }

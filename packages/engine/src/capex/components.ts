@@ -56,7 +56,8 @@ export function componentRenewals(
 
   for (const c of input.property.components) {
     const lifetime = COMPONENT_LIFETIMES.value[c.type];
-    const firstYear = opts.renewalYearOverrides?.[c.type] ?? startYear + Math.floor(c.remainingLifeYears);
+    const firstYear =
+      opts.renewalYearOverrides?.[c.type] ?? startYear + Math.floor(c.remainingLifeYears);
     const factor = opts.costFactors?.[c.type] ?? 1;
     for (let y = firstYear; y <= endYear; y += lifetime) {
       if (y < startYear) continue;

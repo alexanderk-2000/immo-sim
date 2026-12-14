@@ -1,7 +1,12 @@
 import fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { berlinEtw2Zi } from '../src/fixtures/berlin-etw-2zi';
-import { amortizeFinancing, amortizeTranche, type LoanOptions, type LoanYear } from '../src/finance/loan';
+import {
+  amortizeFinancing,
+  amortizeTranche,
+  type LoanOptions,
+  type LoanYear,
+} from '../src/finance/loan';
 import { trancheSchema, type ScenarioInput, type Tranche } from '../src/schema/input';
 
 const annuity = (p: Partial<Tranche> & Record<string, unknown> = {}): Tranche =>
@@ -15,7 +20,15 @@ const annuity = (p: Partial<Tranche> & Record<string, unknown> = {}): Tranche =>
     ...p,
   });
 const bullet = (p: Record<string, unknown> = {}): Tranche =>
-  trancheSchema.parse({ type: 'bullet', id: 'b', principal: 100_000, interestRate: 0.04, fixedRatePeriodYears: 10, termYears: 5, ...p });
+  trancheSchema.parse({
+    type: 'bullet',
+    id: 'b',
+    principal: 100_000,
+    interestRate: 0.04,
+    fixedRatePeriodYears: 10,
+    termYears: 5,
+    ...p,
+  });
 const kfw = (p: Record<string, unknown> = {}): Tranche =>
   trancheSchema.parse({
     type: 'kfw',
@@ -68,7 +81,9 @@ describe('amortizeTranche – annuity', () => {
     expect(y1.nominalRate).toBe(0.03);
     expect(y1.fixedRateEndedThisYear).toBe(false);
     expect(y(s, 1).openingBalance).toBe(y1.closingBalance);
-    expect(Math.abs(y(s, 1).closingBalance - balanceAfter(100_000, 0.03, 416.6666666666667, 24))).toBeLessThan(0.01);
+    expect(
+      Math.abs(y(s, 1).closingBalance - balanceAfter(100_000, 0.03, 416.6666666666667, 24)),
+    ).toBeLessThan(0.01);
     const one = amortizeTranche(annuity(), baseOpts({ years: 1, handoverDate: '2027-01-01' }));
     expect(one).toHaveLength(1);
   });
@@ -85,7 +100,10 @@ describe('amortizeTranche – annuity', () => {
 
   it('refix after 10 years keeps the instalment if it covers interest + 1 %', () => {
     const a = 416.6666666666667;
-    const s = amortizeTranche(annuity(), baseOpts({ followUpRate: (cy, id) => (cy === 2037 && id === 'a' ? 0.05 : NaN) }));
+    const s = amortizeTranche(
+      annuity(),
+      baseOpts({ followUpRate: (cy, id) => (cy === 2037 && id === 'a' ? 0.05 : NaN) }),
+    );
     const b10 = balanceAfter(100_000, 0.03, a, 120);
     expect(Math.abs(y(s, 9).closingBalance - b10)).toBeLessThan(0.01);
     expect(y(s, 9).nominalRate).toBe(0.03);
@@ -117,20 +135,36 @@ describe('amortizeTranche – annuity', () => {
     const calls: number[] = [];
     const s = amortizeTranche(
       annuity({ fixedRatePeriodYears: 5, initialRepaymentRate: 0.01 }),
-      baseOpts({ years: 20, followUpFixedRatePeriodYears: 5, followUpRate: (cy) => (calls.push(cy), 0.04) }),
+      baseOpts({
+        years: 20,
+        followUpFixedRatePeriodYears: 5,
+        followUpRate: (cy) => (calls.push(cy), 0.04),
+      }),
     );
     expect(calls).toEqual([2032, 2037, 2042]);
-    expect(s.filter((l) => l.fixedRateEndedThisYear).map((l) => l.calendarYear)).toEqual([2032, 2037, 2042]);
+    expect(s.filter((l) => l.fixedRateEndedThisYear).map((l) => l.calendarYear)).toEqual([
+      2032, 2037, 2042,
+    ]);
   });
 
   it('final payoff month: payment never exceeds balance + interest, balance ends at 0', () => {
-    const s = amortizeTranche(annuity({ initialRepaymentRate: 0.1 }), baseOpts({ years: 12, followUpRate: () => 0.03 }));
+    const s = amortizeTranche(
+      annuity({ initialRepaymentRate: 0.1 }),
+      baseOpts({ years: 12, followUpRate: () => 0.03 }),
+    );
     const last = s.findIndex((l) => l.closingBalance === 0);
     expect(last).toBeGreaterThan(5);
     expect(sum(s, (l) => l.scheduledRepayment)).toBeCloseTo(100_000, 6);
-    expect(y(s, last).interest + y(s, last).scheduledRepayment).toBeLessThan(12 * (100_000 * 0.13) / 12);
+    expect(y(s, last).interest + y(s, last).scheduledRepayment).toBeLessThan(
+      (12 * (100_000 * 0.13)) / 12,
+    );
     expect(y(s, last).nominalRate).toBe(0);
-    expect(y(s, last + 1)).toMatchObject({ interest: 0, scheduledRepayment: 0, openingBalance: 0, closingBalance: 0 });
+    expect(y(s, last + 1)).toMatchObject({
+      interest: 0,
+      scheduledRepayment: 0,
+      openingBalance: 0,
+      closingBalance: 0,
+    });
   });
 
   it('zero interest rate amortizes linearly', () => {
@@ -143,7 +177,10 @@ describe('amortizeTranche – annuity', () => {
     const t = annuity({ specialRepaymentRightRate: 0.05 });
     const s = amortizeTranche(
       t,
-      baseOpts({ years: 3, specialRepayment: (cy) => (cy === 2027 ? 20_000 : cy === 2028 ? 1_000 : -5) }),
+      baseOpts({
+        years: 3,
+        specialRepayment: (cy) => (cy === 2027 ? 20_000 : cy === 2028 ? 1_000 : -5),
+      }),
     );
     expect(y(s, 0).specialRepayment).toBe(5_000);
     expect(y(s, 1).specialRepayment).toBe(1_000);
@@ -151,7 +188,10 @@ describe('amortizeTranche – annuity', () => {
     expect(y(s, 0).closingBalance).toBeCloseTo(97_972.2695 - 5_000, 3);
     // Instalment stays 416.67 → shorter term.
     expect(y(s, 1).interest + y(s, 1).scheduledRepayment).toBeCloseTo(5_000, 6);
-    const noRight = amortizeTranche(annuity(), baseOpts({ years: 1, specialRepayment: () => 10_000 }));
+    const noRight = amortizeTranche(
+      annuity(),
+      baseOpts({ years: 1, specialRepayment: () => 10_000 }),
+    );
     expect(y(noRight, 0).specialRepayment).toBe(0);
     const capped = amortizeTranche(
       annuity({ principal: 10_000, specialRepaymentRightRate: 1, initialRepaymentRate: 0.2 }),
@@ -178,12 +218,18 @@ describe('amortizeTranche – annuity', () => {
       ],
     });
     const s = amortizeTranche(t, baseOpts({ years: 3 }));
-    expect(y(s, 0)).toMatchObject({ disbursed: 200_000, scheduledRepayment: 0, closingBalance: 200_000 });
+    expect(y(s, 0)).toMatchObject({
+      disbursed: 200_000,
+      scheduledRepayment: 0,
+      closingBalance: 200_000,
+    });
     expect(y(s, 0).commitmentFees).toBeCloseTo(3_000, 8);
     expect(y(s, 0).interest).toBeCloseTo(4_500, 8);
     expect(y(s, 1).commitmentFees).toBe(0);
     expect(y(s, 1).disbursed).toBe(100_000);
-    expect(Math.abs(y(s, 1).closingBalance - balanceAfter(300_000, 0.03, 1_250, 12))).toBeLessThan(0.01);
+    expect(Math.abs(y(s, 1).closingBalance - balanceAfter(300_000, 0.03, 1_250, 12))).toBeLessThan(
+      0.01,
+    );
   });
 
   it('disbursements before the start year are folded into year 1', () => {
@@ -191,7 +237,9 @@ describe('amortizeTranche – annuity', () => {
     const s = amortizeTranche(t, baseOpts({ years: 2, handoverDate: '2027-01-01' }));
     expect(y(s, 0).openingBalance).toBe(0);
     expect(y(s, 0).disbursed).toBe(100_000);
-    expect(Math.abs(y(s, 0).closingBalance - balanceAfter(100_000, 0.03, 416.6666666666667, 14))).toBeLessThan(0.01);
+    expect(
+      Math.abs(y(s, 0).closingBalance - balanceAfter(100_000, 0.03, 416.6666666666667, 14)),
+    ).toBeLessThan(0.01);
   });
 
   it('years = 0 yields an empty schedule', () => {
@@ -203,8 +251,15 @@ describe('amortizeTranche – bullet', () => {
   it('interest only, full repayment at the end of the term', () => {
     const s = amortizeTranche(bullet(), baseOpts({ years: 7 }));
     for (let k = 0; k < 5; k++) expect(y(s, k).interest).toBeCloseTo(4_000, 8);
-    expect(s.slice(0, 4).every((l) => l.scheduledRepayment === 0 && l.closingBalance === 100_000)).toBe(true);
-    expect(y(s, 4)).toMatchObject({ calendarYear: 2031, scheduledRepayment: 100_000, closingBalance: 0, nominalRate: 0 });
+    expect(
+      s.slice(0, 4).every((l) => l.scheduledRepayment === 0 && l.closingBalance === 100_000),
+    ).toBe(true);
+    expect(y(s, 4)).toMatchObject({
+      calendarYear: 2031,
+      scheduledRepayment: 100_000,
+      closingBalance: 0,
+      nominalRate: 0,
+    });
     expect(y(s, 5).interest).toBe(0);
   });
 
@@ -240,13 +295,22 @@ describe('amortizeTranche – KfW', () => {
     expect(y(s, 9).closingBalance).toBe(0);
     expect(y(s, 9).scheduledRepayment).toBeGreaterThan(0);
     expect(y(s, 10).scheduledRepayment).toBe(0);
-    expect(sum(s, (l) => l.scheduledRepayment) + sum(s, (l) => l.repaymentGrant)).toBeCloseTo(100_000, 6);
+    expect(sum(s, (l) => l.scheduledRepayment) + sum(s, (l) => l.repaymentGrant)).toBeCloseTo(
+      100_000,
+      6,
+    );
     expect(sum(s, (l) => l.interest + l.scheduledRepayment)).toBeLessThan(100_000);
   });
 
   it('grant during the repayment phase re-levels the instalment; refix re-levels over the remaining term', () => {
     const s = amortizeTranche(
-      kfw({ repaymentFreeYears: 0, termYears: 20, fixedRatePeriodYears: 10, repaymentGrantRate: 0.1, repaymentGrantAfterMonths: 30 }),
+      kfw({
+        repaymentFreeYears: 0,
+        termYears: 20,
+        fixedRatePeriodYears: 10,
+        repaymentGrantRate: 0.1,
+        repaymentGrantAfterMonths: 30,
+      }),
       baseOpts({ years: 25, followUpRate: () => 0.05 }),
     );
     expect(y(s, 2).repaymentGrant).toBe(10_000);
@@ -254,7 +318,10 @@ describe('amortizeTranche – KfW', () => {
     expect(y(s, 19).closingBalance).toBe(0);
     expect(y(s, 18).closingBalance).toBeGreaterThan(0);
     // After refix: level instalment → year 11 and 12 instalment totals equal.
-    expect(y(s, 10).interest + y(s, 10).scheduledRepayment).toBeCloseTo(y(s, 11).interest + y(s, 11).scheduledRepayment, 6);
+    expect(y(s, 10).interest + y(s, 10).scheduledRepayment).toBeCloseTo(
+      y(s, 11).interest + y(s, 11).scheduledRepayment,
+      6,
+    );
   });
 
   it('term not longer than the free years → bullet-like repayment at term end', () => {
@@ -264,7 +331,10 @@ describe('amortizeTranche – KfW', () => {
   });
 
   it('zero-rate KfW repays linearly', () => {
-    const s = amortizeTranche(kfw({ interestRate: 0, repaymentFreeYears: 0 }), baseOpts({ years: 10 }));
+    const s = amortizeTranche(
+      kfw({ interestRate: 0, repaymentFreeYears: 0 }),
+      baseOpts({ years: 10 }),
+    );
     expect(y(s, 0).scheduledRepayment).toBeCloseTo(10_000, 8);
     expect(y(s, 9).closingBalance).toBe(0);
   });
@@ -277,7 +347,12 @@ describe('amortizeFinancing', () => {
     followUpFixedRatePeriodYears: 10,
     ...p,
   });
-  const fOpts = { startYear: 2027, years: 15, handoverDate: '2027-01-01', followUpRate: () => 0.05 };
+  const fOpts = {
+    startYear: 2027,
+    years: 15,
+    handoverDate: '2027-01-01',
+    followUpRate: () => 0.05,
+  };
 
   it('sums tranches per year and weights the rate by balance', () => {
     const { byTranche, total } = amortizeFinancing(fin(), fOpts);
@@ -285,12 +360,26 @@ describe('amortizeFinancing', () => {
     const b = byTranche.bank!;
     const k = byTranche.kfw!;
     total.forEach((t, i) => {
-      const keys = ['openingBalance', 'closingBalance', 'interest', 'scheduledRepayment', 'specialRepayment', 'commitmentFees', 'repaymentGrant', 'disbursed'] as const;
+      const keys = [
+        'openingBalance',
+        'closingBalance',
+        'interest',
+        'scheduledRepayment',
+        'specialRepayment',
+        'commitmentFees',
+        'repaymentGrant',
+        'disbursed',
+      ] as const;
       for (const key of keys) expect(t[key]).toBeCloseTo(b[i]![key] + k[i]![key], 6);
-      expect(t.fixedRateEndedThisYear).toBe(b[i]!.fixedRateEndedThisYear || k[i]!.fixedRateEndedThisYear);
+      expect(t.fixedRateEndedThisYear).toBe(
+        b[i]!.fixedRateEndedThisYear || k[i]!.fixedRateEndedThisYear,
+      );
     });
     const t0 = total[0]!;
-    expect(t0.nominalRate).toBeCloseTo((b[0]!.closingBalance * 0.03 + k[0]!.closingBalance * 0.01) / t0.closingBalance, 12);
+    expect(t0.nominalRate).toBeCloseTo(
+      (b[0]!.closingBalance * 0.03 + k[0]!.closingBalance * 0.01) / t0.closingBalance,
+      12,
+    );
     expect(total[10]!.fixedRateEndedThisYear).toBe(true);
     expect(total[12]!.closingBalance).toBeGreaterThan(0);
   });
@@ -298,7 +387,10 @@ describe('amortizeFinancing', () => {
   it('passes the financing follow-up settings to the tranches', () => {
     const f = fin({ tranches: [annuity({ id: 'bank' })], followUpRepaymentRate: 0.04 });
     const { byTranche } = amortizeFinancing(f, fOpts);
-    const direct = amortizeTranche(annuity({ id: 'bank' }), baseOpts({ followUpRepaymentRate: 0.04 }));
+    const direct = amortizeTranche(
+      annuity({ id: 'bank' }),
+      baseOpts({ followUpRepaymentRate: 0.04 }),
+    );
     expect(byTranche.bank).toEqual(direct);
   });
 
@@ -308,13 +400,23 @@ describe('amortizeFinancing', () => {
   });
 
   it('rejects duplicate tranche ids', () => {
-    expect(() => amortizeFinancing(fin({ tranches: [annuity(), annuity()] }), fOpts)).toThrow(/Duplicate/);
+    expect(() => amortizeFinancing(fin({ tranches: [annuity(), annuity()] }), fOpts)).toThrow(
+      /Duplicate/,
+    );
   });
 
   it('works on the Berlin fixture', () => {
     // 230,000 € at 3.65 % with 2 % → instalment 1,082.92 €; balance after 10 years 174,583.71 €.
-    const f = { ...berlinEtw2Zi.financing, followUpFixedRatePeriodYears: 10 } as ScenarioInput['financing'];
-    const { total } = amortizeFinancing(f, { startYear: 2027, years: 30, handoverDate: '2027-01-01', followUpRate: () => 0.04 });
+    const f = {
+      ...berlinEtw2Zi.financing,
+      followUpFixedRatePeriodYears: 10,
+    } as ScenarioInput['financing'];
+    const { total } = amortizeFinancing(f, {
+      startYear: 2027,
+      years: 30,
+      handoverDate: '2027-01-01',
+      followUpRate: () => 0.04,
+    });
     expect(Math.abs(total[9]!.closingBalance - 174_583.7103)).toBeLessThan(0.01);
     expect(total[10]!.fixedRateEndedThisYear).toBe(true);
     expect(total[10]!.nominalRate).toBe(0.04);
@@ -323,30 +425,36 @@ describe('amortizeFinancing', () => {
 
 describe('properties', () => {
   const trancheArb: fc.Arbitrary<Tranche> = fc.oneof(
-    fc.record({
-      principal: fc.integer({ min: 1_000, max: 2_000_000 }),
-      interestRate: fc.integer({ min: 0, max: 800 }).map((x) => x / 10_000),
-      fixedRatePeriodYears: fc.integer({ min: 1, max: 20 }),
-      initialRepaymentRate: fc.integer({ min: 150, max: 2000 }).map((x) => x / 10_000),
-      specialRepaymentRightRate: fc.constantFrom(0, 0.05, 0.1),
-    }).map((r) => annuity(r)),
-    fc.record({
-      principal: fc.integer({ min: 1_000, max: 2_000_000 }),
-      interestRate: fc.integer({ min: 0, max: 800 }).map((x) => x / 10_000),
-      fixedRatePeriodYears: fc.integer({ min: 1, max: 20 }),
-      termYears: fc.integer({ min: 1, max: 30 }),
-      specialRepaymentRightRate: fc.constantFrom(0, 0.05),
-    }).map((r) => bullet(r)),
-    fc.record({
-      principal: fc.integer({ min: 1_000, max: 2_000_000 }),
-      interestRate: fc.integer({ min: 0, max: 800 }).map((x) => x / 10_000),
-      fixedRatePeriodYears: fc.integer({ min: 1, max: 20 }),
-      termYears: fc.integer({ min: 4, max: 35 }),
-      repaymentFreeYears: fc.integer({ min: 0, max: 5 }),
-      repaymentGrantRate: fc.constantFrom(0, 0.05, 0.2),
-      repaymentGrantAfterMonths: fc.integer({ min: 0, max: 60 }),
-      specialRepaymentRightRate: fc.constantFrom(0, 0.05),
-    }).map((r) => kfw(r)),
+    fc
+      .record({
+        principal: fc.integer({ min: 1_000, max: 2_000_000 }),
+        interestRate: fc.integer({ min: 0, max: 800 }).map((x) => x / 10_000),
+        fixedRatePeriodYears: fc.integer({ min: 1, max: 20 }),
+        initialRepaymentRate: fc.integer({ min: 150, max: 2000 }).map((x) => x / 10_000),
+        specialRepaymentRightRate: fc.constantFrom(0, 0.05, 0.1),
+      })
+      .map((r) => annuity(r)),
+    fc
+      .record({
+        principal: fc.integer({ min: 1_000, max: 2_000_000 }),
+        interestRate: fc.integer({ min: 0, max: 800 }).map((x) => x / 10_000),
+        fixedRatePeriodYears: fc.integer({ min: 1, max: 20 }),
+        termYears: fc.integer({ min: 1, max: 30 }),
+        specialRepaymentRightRate: fc.constantFrom(0, 0.05),
+      })
+      .map((r) => bullet(r)),
+    fc
+      .record({
+        principal: fc.integer({ min: 1_000, max: 2_000_000 }),
+        interestRate: fc.integer({ min: 0, max: 800 }).map((x) => x / 10_000),
+        fixedRatePeriodYears: fc.integer({ min: 1, max: 20 }),
+        termYears: fc.integer({ min: 4, max: 35 }),
+        repaymentFreeYears: fc.integer({ min: 0, max: 5 }),
+        repaymentGrantRate: fc.constantFrom(0, 0.05, 0.2),
+        repaymentGrantAfterMonths: fc.integer({ min: 0, max: 60 }),
+        specialRepaymentRightRate: fc.constantFrom(0, 0.05),
+      })
+      .map((r) => kfw(r)),
   );
   const optsArb = fc.record({
     handoverMonth: fc.integer({ min: 1, max: 12 }),
@@ -354,14 +462,24 @@ describe('properties', () => {
     special: fc.integer({ min: 0, max: 50_000 }),
     followUpRepaymentRate: fc.option(fc.constantFrom(0.01, 0.02, 0.03), { nil: undefined }),
   });
-  const mkOpts = (o: { handoverMonth: number; followUp: number; special: number; followUpRepaymentRate: number | undefined }, years: number): LoanOptions => ({
+  const mkOpts = (
+    o: {
+      handoverMonth: number;
+      followUp: number;
+      special: number;
+      followUpRepaymentRate: number | undefined;
+    },
+    years: number,
+  ): LoanOptions => ({
     ...baseOpts({
       years,
       handoverDate: `2027-${String(o.handoverMonth).padStart(2, '0')}-01`,
       followUpRate: (cy) => o.followUp + (cy % 3) * 0.005,
       specialRepayment: () => o.special,
     }),
-    ...(o.followUpRepaymentRate !== undefined ? { followUpRepaymentRate: o.followUpRepaymentRate } : {}),
+    ...(o.followUpRepaymentRate !== undefined
+      ? { followUpRepaymentRate: o.followUpRepaymentRate }
+      : {}),
   });
 
   it('balance never negative and the balance identity holds every year', () => {
@@ -372,8 +490,15 @@ describe('properties', () => {
           expect(l.closingBalance).toBeGreaterThanOrEqual(0);
           expect(l.interest).toBeGreaterThanOrEqual(0);
           expect(l.scheduledRepayment).toBeGreaterThanOrEqual(0);
-          const expected = l.openingBalance + l.disbursed - l.scheduledRepayment - l.specialRepayment - l.repaymentGrant;
-          expect(Math.abs(l.closingBalance - expected)).toBeLessThan(1e-6 * Math.max(1, t.principal));
+          const expected =
+            l.openingBalance +
+            l.disbursed -
+            l.scheduledRepayment -
+            l.specialRepayment -
+            l.repaymentGrant;
+          expect(Math.abs(l.closingBalance - expected)).toBeLessThan(
+            1e-6 * Math.max(1, t.principal),
+          );
         }
       }),
     );

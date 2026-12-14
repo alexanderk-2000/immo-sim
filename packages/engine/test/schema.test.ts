@@ -182,7 +182,7 @@ describe('YearState schema', () => {
   });
 });
 
-describe('simulateDeterministic (Phase 0 stub)', () => {
+describe('simulateDeterministic (schema smoke test)', () => {
   it('exists, validates input and returns YearState[]', () => {
     const out = simulateDeterministic(parseScenario(berlinEtw2Zi));
     expect(Array.isArray(out)).toBe(true);

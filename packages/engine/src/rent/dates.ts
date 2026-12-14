@@ -10,7 +10,12 @@ export function parseIsoDate(iso: string): IsoParts {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
   if (!m) throw new Error(`Invalid ISO date: ${iso}`);
   const parts = { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) };
-  if (parts.month < 1 || parts.month > 12 || parts.day < 1 || parts.day > daysInMonth(parts.year, parts.month)) {
+  if (
+    parts.month < 1 ||
+    parts.month > 12 ||
+    parts.day < 1 ||
+    parts.day > daysInMonth(parts.year, parts.month)
+  ) {
     throw new Error(`Invalid ISO date: ${iso}`);
   }
   return parts;

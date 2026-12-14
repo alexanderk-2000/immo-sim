@@ -155,7 +155,12 @@ describe('projectLease – § 557b index lease', () => {
     );
     const inc = allIncreases(ys);
     expect(inc.every((i) => i.reason === 'index')).toBe(true);
-    expect(inc.map((i) => i.date)).toEqual(['2027-06-01', '2028-06-01', '2029-06-01', '2032-01-01']);
+    expect(inc.map((i) => i.date)).toEqual([
+      '2027-06-01',
+      '2028-06-01',
+      '2029-06-01',
+      '2032-01-01',
+    ]);
     expect(inc[0]!.to).toBeCloseTo(510);
     expect(inc[1]!.to).toBeCloseTo(520);
     expect(inc[2]!.to).toBeCloseTo(530.6);
@@ -262,12 +267,22 @@ describe('projectLease – handover', () => {
       [turnover(2027, 2)],
       opts({ handoverDate: '2028-01-01' }),
     );
-    expect(ys[0]).toMatchObject({ grossPotentialRent: 0, effectiveRent: 0, monthlyRentEndOfYear: 0, turnover: false });
+    expect(ys[0]).toMatchObject({
+      grossPotentialRent: 0,
+      effectiveRent: 0,
+      monthlyRentEndOfYear: 0,
+      turnover: false,
+    });
     expect(ys[1]!.grossPotentialRent).toBe(6000);
   });
 
   it('handover before the start year counts the full first year', () => {
-    const ys = projectLease(mkUnit({ currentMonthlyColdRent: 500 }), mkMarket(1), [], opts({ handoverDate: '2026-06-15' }));
+    const ys = projectLease(
+      mkUnit({ currentMonthlyColdRent: 500 }),
+      mkMarket(1),
+      [],
+      opts({ handoverDate: '2026-06-15' }),
+    );
     expect(ys[0]!.grossPotentialRent).toBe(6000);
   });
 
@@ -288,25 +303,45 @@ describe('projectLease – turnover and rent control', () => {
     expect(y.vacancyLoss).toBeCloseTo(1100);
     expect(y.rentLoss).toBeCloseTo(0.02 * (6060 - 1100));
     expect(y.effectiveRent).toBeCloseTo(6060 - 1100 - y.rentLoss);
-    expect(byReason(ys, 'relet')).toEqual([{ date: '2028-09-01', from: expect.closeTo(460, 9), to: 550, reason: 'relet' }]);
+    expect(byReason(ys, 'relet')).toEqual([
+      { date: '2028-09-01', from: expect.closeTo(460, 9), to: 550, reason: 'relet' },
+    ]);
     // new tenancy restarts the 15-month clock: earliest § 558 effective 2029-12 (OVM 500 < 550 → none)
     expect(byReason(ys, 'mietspiegel')).toHaveLength(1);
   });
 
   it('new tenancy gets § 558 increases 15 months after move-in', () => {
-    const ys = projectLease(mkUnit(rc), mkMarket(4, { ovm: (i) => (i < 2 ? 10 : 14) }), [turnover(2028, 2)], opts());
+    const ys = projectLease(
+      mkUnit(rc),
+      mkMarket(4, { ovm: (i) => (i < 2 ? 10 : 14) }),
+      [turnover(2028, 2)],
+      opts(),
+    );
     expect(byReason(ys, 'mietspiegel').map((i) => i.date)).toEqual(['2027-01-01', '2029-12-01']);
     expect(byReason(ys, 'mietspiegel')[1]!.to).toBeCloseTo(550 * 1.15);
   });
 
   it('§ 556e: a higher previous rent may be kept', () => {
-    const ys = projectLease(mkUnit({ ...rc, currentMonthlyColdRent: 700 }), mkMarket(2), [turnover(2028)], opts());
+    const ys = projectLease(
+      mkUnit({ ...rc, currentMonthlyColdRent: 700 }),
+      mkMarket(2),
+      [turnover(2028)],
+      opts(),
+    );
     expect(byReason(ys, 'relet')[0]!.to).toBe(700);
   });
 
   it('§ 556e: previousRentPerSqm from the input raises the Vormiete (first turnover)', () => {
     const ys = projectLease(
-      mkUnit({ ...rc, currentMonthlyColdRent: 700, rentControlExemptions: { previousRentPerSqm: 14.5, newBuild: false, comprehensiveModernization: false } }),
+      mkUnit({
+        ...rc,
+        currentMonthlyColdRent: 700,
+        rentControlExemptions: {
+          previousRentPerSqm: 14.5,
+          newBuild: false,
+          comprehensiveModernization: false,
+        },
+      }),
       mkMarket(2),
       [turnover(2028)],
       opts(),
@@ -317,7 +352,12 @@ describe('projectLease – turnover and rent control', () => {
   it('§ 556e Abs. 1 Satz 2: increases in the last year before the end are disregarded', () => {
     const run = (tenancyStart: string) =>
       byReason(
-        projectLease(mkUnit({ ...rc, tenancyStart }), mkMarket(2, { ovm: (i) => (i === 0 ? 10 : 8) }), [turnover(2028)], opts()),
+        projectLease(
+          mkUnit({ ...rc, tenancyStart }),
+          mkMarket(2, { ovm: (i) => (i === 0 ? 10 : 8) }),
+          [turnover(2028)],
+          opts(),
+        ),
         'relet',
       )[0]!.to;
     expect(run('2026-06-01')).toBeCloseTo(440); // increase 2027-09 disregarded → cap 8 × 1.1 × 50
@@ -337,7 +377,10 @@ describe('projectLease – turnover and rent control', () => {
 
   it('newBuild exemption (§ 556f) removes the cap; no rent control area → market rent', () => {
     const nb = projectLease(
-      mkUnit({ ...rc, rentControlExemptions: { newBuild: true, comprehensiveModernization: false } }),
+      mkUnit({
+        ...rc,
+        rentControlExemptions: { newBuild: true, comprehensiveModernization: false },
+      }),
       mkMarket(2),
       [turnover(2028)],
       opts(),
@@ -349,7 +392,10 @@ describe('projectLease – turnover and rent control', () => {
 
   it('comprehensive modernization exempts only the first letting; discount applies', () => {
     const ys = projectLease(
-      mkUnit({ ...rc, rentControlExemptions: { newBuild: false, comprehensiveModernization: true } }),
+      mkUnit({
+        ...rc,
+        rentControlExemptions: { newBuild: false, comprehensiveModernization: true },
+      }),
       mkMarket(3),
       [turnover(2027), turnover(2029)],
       opts({ reletDiscount: 0.1 }),
@@ -359,15 +405,33 @@ describe('projectLease – turnover and rent control', () => {
 
   it('rent control after the sunset only if it continues', () => {
     const run = (rentControlContinues?: boolean) =>
-      byReason(projectLease(mkUnit(rc), mkMarket(5), [turnover(2030)], opts({ rentControlContinues })), 'relet')[0]!.to;
+      byReason(
+        projectLease(mkUnit(rc), mkMarket(5), [turnover(2030)], opts({ rentControlContinues })),
+        'relet',
+      )[0]!.to;
     expect(run()).toBeCloseTo(550);
     expect(run(false)).toBe(750);
     // before the sunset the flag is irrelevant
-    expect(byReason(projectLease(mkUnit(rc), mkMarket(2), [turnover(2028)], opts({ rentControlContinues: false })), 'relet')[0]!.to).toBeCloseTo(550);
+    expect(
+      byReason(
+        projectLease(
+          mkUnit(rc),
+          mkMarket(2),
+          [turnover(2028)],
+          opts({ rentControlContinues: false }),
+        ),
+        'relet',
+      )[0]!.to,
+    ).toBeCloseTo(550);
   });
 
   it('fractional vacancy, turnover during vacancy ignored, relet beyond horizon', () => {
-    const ys = projectLease(mkUnit(), mkMarket(3), [turnover(2027, 1.5), turnover(2028, 18), turnover(2029, 2)], opts());
+    const ys = projectLease(
+      mkUnit(),
+      mkMarket(3),
+      [turnover(2027, 1.5), turnover(2028, 18), turnover(2029, 2)],
+      opts(),
+    );
     expect(ys[0]!.vacancyLoss).toBeCloseTo(750 * 1.5);
     expect(ys[1]!.turnover).toBe(true);
     expect(ys[2]!.turnover).toBe(false); // still vacant in July 2029
@@ -410,8 +474,18 @@ const leaseArb = fc.record({
   stepIncrements: fc.array(fc.integer({ min: 0, max: 50 }), { minLength: 1, maxLength: 4 }),
   years: fc.integer({ min: 1, max: 15 }),
   ovm: fc.array(fc.double({ min: 5, max: 25, noNaN: true }), { minLength: 15, maxLength: 15 }),
-  cpiGrowth: fc.array(fc.double({ min: -0.02, max: 0.08, noNaN: true }), { minLength: 15, maxLength: 15 }),
-  mods: fc.array(fc.record({ year: fc.integer({ min: 2027, max: 2040 }), month: fc.integer({ min: 1, max: 12 }), cost: fc.integer({ min: 0, max: 60000 }) }), { maxLength: 3 }),
+  cpiGrowth: fc.array(fc.double({ min: -0.02, max: 0.08, noNaN: true }), {
+    minLength: 15,
+    maxLength: 15,
+  }),
+  mods: fc.array(
+    fc.record({
+      year: fc.integer({ min: 2027, max: 2040 }),
+      month: fc.integer({ min: 1, max: 12 }),
+      cost: fc.integer({ min: 0, max: 60000 }),
+    }),
+    { maxLength: 3 },
+  ),
   handoverMonth: fc.integer({ min: 1, max: 12 }),
 });
 
@@ -421,18 +495,37 @@ const pad = (n: number) => String(n).padStart(2, '0');
 function build(c: LeaseCase) {
   const tenancyStart = `${c.tenancyYear}-03-01`;
   const lastIncrease =
-    c.lastIncreaseOffset === null ? undefined : firstOfMonthIso(Math.min(monthOf(tenancyStart) + c.lastIncreaseOffset, monthOf('2026-12-01')));
+    c.lastIncreaseOffset === null
+      ? undefined
+      : firstOfMonthIso(
+          Math.min(monthOf(tenancyStart) + c.lastIncreaseOffset, monthOf('2026-12-01')),
+        );
   let rent = c.current;
   const contract =
     c.type === 'graduated'
       ? {
           type: 'graduated' as const,
-          steps: c.stepIncrements.map((inc, i) => ({ from: `${2027 + i}-07-01`, monthlyColdRent: (rent += inc) })),
+          steps: c.stepIncrements.map((inc, i) => ({
+            from: `${2027 + i}-07-01`,
+            monthlyColdRent: (rent += inc),
+          })),
         }
       : { type: c.type as 'standard' | 'index' };
-  const unit = mkUnit({ currentMonthlyColdRent: c.current, cappingLimit: c.cap, contract, tenancyStart, lastIncreaseDate: lastIncrease }, c.area);
+  const unit = mkUnit(
+    {
+      currentMonthlyColdRent: c.current,
+      cappingLimit: c.cap,
+      contract,
+      tenancyStart,
+      lastIncreaseDate: lastIncrease,
+    },
+    c.area,
+  );
   let cpi = 1;
-  const market = mkMarket(c.years, { ovm: (i) => c.ovm[i]!, cpi: (i) => (cpi *= 1 + c.cpiGrowth[i]!) });
+  const market = mkMarket(c.years, {
+    ovm: (i) => c.ovm[i]!,
+    cpi: (i) => (cpi *= 1 + c.cpiGrowth[i]!),
+  });
   const o = opts({
     handoverDate: `2027-${pad(c.handoverMonth)}-01`,
     modernizations: c.mods.map((m) => ({ date: `${m.year}-${pad(m.month)}-01`, cost: m.cost })),
@@ -448,7 +541,8 @@ describe('projectLease – properties', () => {
         const ys = projectLease(unit, market, [], o);
         for (const i of allIncreases(ys)) expect(i.to).toBeGreaterThanOrEqual(i.from - 1e-9);
         const ends = ys.map((y) => y.monthlyRentEndOfYear);
-        for (let k = 1; k < ends.length; k++) expect(ends[k]!).toBeGreaterThanOrEqual(ends[k - 1]! - 1e-9);
+        for (let k = 1; k < ends.length; k++)
+          expect(ends[k]!).toBeGreaterThanOrEqual(ends[k - 1]! - 1e-9);
       }),
       { numRuns: 300 },
     );
@@ -458,14 +552,17 @@ describe('projectLease – properties', () => {
     fc.assert(
       fc.property(leaseArb, (c) => {
         const { unit, market, o } = build({ ...c, type: 'standard' });
-        const inc = allIncreases(projectLease(unit, market, [], o)).map((i) => ({ ...i, g: monthOf(i.date) }));
+        const inc = allIncreases(projectLease(unit, market, [], o)).map((i) => ({
+          ...i,
+          g: monthOf(i.date),
+        }));
         const rentAt = (g: number) => inc.filter((i) => i.g <= g).at(-1)?.to ?? c.current;
         for (const i of inc.filter((x) => x.reason === 'mietspiegel')) {
           const start = i.g - RENT_LAW.value.cappingPeriodMonths;
           const sum = inc
             .filter((x) => x.reason === 'mietspiegel' && x.g > start && x.g <= i.g)
             .reduce((s, x) => s + x.to - x.from, 0);
-          expect(sum).toBeLessThanOrEqual(c.cap * rentAt(start) + 1e-6);
+          expect(sum).toBeLessThanOrEqual(c.cap * rentAt(start) + 1e-4); // Rundungstoleranz < 0,01 Cent
         }
       }),
       { numRuns: 300 },

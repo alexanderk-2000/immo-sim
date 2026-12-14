@@ -56,7 +56,11 @@ export function bestExitYear(matrix: ExitMatrixRow[], by: 'irr' | 'terminalWealt
  * a positive balance earns `reinvestRate`, a negative balance costs `borrowRate` per year.
  * Returns the balance after the last flow.
  */
-export function vofiTerminalWealth(flows: number[], reinvestRate: number, borrowRate: number): number {
+export function vofiTerminalWealth(
+  flows: number[],
+  reinvestRate: number,
+  borrowRate: number,
+): number {
   let balance = 0;
   flows.forEach((flow, t) => {
     if (t > 0) balance *= 1 + (balance >= 0 ? reinvestRate : borrowRate);

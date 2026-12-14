@@ -5,7 +5,8 @@ export function cholesky(m: number[][]): number[][] {
   const symTol = 1e-12;
   for (let i = 0; i < n; i++) {
     for (let j = 0; j < i; j++) {
-      if (Math.abs(m[i]![j]! - m[j]![i]!) > symTol) throw new Error('cholesky: matrix not symmetric');
+      if (Math.abs(m[i]![j]! - m[j]![i]!) > symTol)
+        throw new Error('cholesky: matrix not symmetric');
     }
   }
   const l: number[][] = Array.from({ length: n }, () => new Array<number>(n).fill(0));
@@ -28,8 +29,10 @@ export function cholesky(m: number[][]): number[][] {
 
 function assertSquare(m: number[][]): void {
   const n = m.length;
-  if (n === 0 || m.some((row) => row.length !== n)) throw new Error('matrix must be square and non-empty');
-  if (m.some((row) => row.some((x) => !Number.isFinite(x)))) throw new Error('matrix has non-finite entries');
+  if (n === 0 || m.some((row) => row.length !== n))
+    throw new Error('matrix must be square and non-empty');
+  if (m.some((row) => row.some((x) => !Number.isFinite(x))))
+    throw new Error('matrix has non-finite entries');
 }
 
 export function isPositiveDefinite(m: number[][]): boolean {

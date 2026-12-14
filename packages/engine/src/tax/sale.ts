@@ -11,7 +11,11 @@ function parseIsoDate(iso: string): CivilDate {
   if (!m) throw new RangeError(`Invalid ISO date: ${iso}`);
   const d = { year: Number(m[1]), month: Number(m[2]), day: Number(m[3]) };
   const check = new Date(Date.UTC(d.year, d.month - 1, d.day));
-  if (check.getUTCFullYear() !== d.year || check.getUTCMonth() !== d.month - 1 || check.getUTCDate() !== d.day) {
+  if (
+    check.getUTCFullYear() !== d.year ||
+    check.getUTCMonth() !== d.month - 1 ||
+    check.getUTCDate() !== d.day
+  ) {
     throw new RangeError(`Invalid calendar date: ${iso}`);
   }
   return d;
@@ -32,7 +36,11 @@ function daysInMonth(year: number, month: number): number {
  */
 function speculationPeriodEnd(purchase: CivilDate, years: number): CivilDate {
   const year = purchase.year + years;
-  return { year, month: purchase.month, day: Math.min(purchase.day, daysInMonth(year, purchase.month)) };
+  return {
+    year,
+    month: purchase.month,
+    day: Math.min(purchase.day, daysInMonth(year, purchase.month)),
+  };
 }
 
 export interface PrivateSaleResult {
@@ -68,10 +76,13 @@ export function privateSaleGain(p: {
   const sale = parseIsoDate(p.saleContractDate);
   const daysHeld = dayNumber(sale) - dayNumber(purchase);
   if (daysHeld < 0) {
-    throw new RangeError(`privateSaleGain: sale ${p.saleContractDate} before purchase ${p.purchaseContractDate}`);
+    throw new RangeError(
+      `privateSaleGain: sale ${p.saleContractDate} before purchase ${p.purchaseContractDate}`,
+    );
   }
   // "nicht mehr als zehn Jahre": a sale on the last day of the period is still taxable.
-  const withinSpeculationPeriod = dayNumber(sale) <= dayNumber(speculationPeriodEnd(purchase, rules.speculationPeriodYears));
+  const withinSpeculationPeriod =
+    dayNumber(sale) <= dayNumber(speculationPeriodEnd(purchase, rules.speculationPeriodYears));
 
   const depreciation = rules.depreciationReducesBasis ? p.depreciationTaken : 0;
   const basis = p.acquisitionCostsRealEstate + p.capitalizedImprovements - depreciation;

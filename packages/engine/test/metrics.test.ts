@@ -93,7 +93,9 @@ describe('exit', () => {
     expect(bestExitYear(matrix, 'terminalWealth')).toBe(3);
     expect(bestExitYear(matrix, 'irr')).toBe(3);
     expect(bestExitYear([], 'irr')).toBeNull();
-    expect(bestExitYear([{ year: 1, irr: null, equityMultiple: null, terminalWealth: 0 }], 'irr')).toBeNull();
+    expect(
+      bestExitYear([{ year: 1, irr: null, equityMultiple: null, terminalWealth: 0 }], 'irr'),
+    ).toBeNull();
   });
   it('VOFI balances', () => {
     expect(vofiTerminalWealth([-100, 0, 0], 0.05, 0.1)).toBeCloseTo(-121, 9);

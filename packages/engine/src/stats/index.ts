@@ -92,7 +92,7 @@ export function histogram(
   const s = sortedFinite(values);
   const n = s.length;
   const nanCount = values.length - n;
-  let min = opts.min ?? (n > 0 ? s[0]! : 0);
+  const min = opts.min ?? (n > 0 ? s[0]! : 0);
   let max = opts.max ?? (n > 0 ? s[n - 1]! : 1);
   if (max <= min) max = min + 1;
 

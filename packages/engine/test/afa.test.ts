@@ -76,7 +76,10 @@ describe('depreciationSchedule – linear', () => {
       s.investor.depreciation.remainingUsefulLifeReportYears = 25;
     });
     const acq = computeAcquisitionCosts(input);
-    expect(depreciationSchedule(input, acq, [], 1)[0]!.building).toBeCloseTo(acq.buildingBasis / 25, 6);
+    expect(depreciationSchedule(input, acq, [], 1)[0]!.building).toBeCloseTo(
+      acq.buildingBasis / 25,
+      6,
+    );
     const longer = scenario((s) => {
       s.investor.depreciation.remainingUsefulLifeReportYears = 60;
     });
@@ -89,11 +92,16 @@ describe('depreciationSchedule – linear', () => {
   it('additions increase the basis from their year with the same rate', () => {
     const input = scenario();
     const acq = computeAcquisitionCosts(input);
-    const rows = depreciationSchedule(input, acq, [
-      { calendarYear: 2029, amount: 40_000 },
-      { calendarYear: 2020, amount: 1_000 }, // before handover → treated as handover year
-      { calendarYear: 2030, amount: 0 },
-    ], 30);
+    const rows = depreciationSchedule(
+      input,
+      acq,
+      [
+        { calendarYear: 2029, amount: 40_000 },
+        { calendarYear: 2020, amount: 1_000 }, // before handover → treated as handover year
+        { calendarYear: 2030, amount: 0 },
+      ],
+      30,
+    );
     expect(rows[0]!.building).toBeCloseTo((acq.buildingBasis + 1_000) * 0.025, 6);
     expect(rows[2]!.building).toBeCloseTo((acq.buildingBasis + 41_000) * 0.025, 6);
   });
@@ -104,7 +112,14 @@ describe('depreciationSchedule – linear', () => {
       s.purchase.contractDate = '2026-01-01';
     });
     const rows = depreciationSchedule(input, computeAcquisitionCosts(input), [], 2);
-    expect(rows[0]).toEqual({ calendarYear: 2026, building: 0, inventory: 0, special7b: 0, total: 0, buildingBookValue: 0 });
+    expect(rows[0]).toEqual({
+      calendarYear: 2026,
+      building: 0,
+      inventory: 0,
+      special7b: 0,
+      total: 0,
+      buildingBookValue: 0,
+    });
     expect(rows[1]!.building).toBeGreaterThan(0);
   });
 
@@ -155,7 +170,9 @@ describe('depreciationSchedule – degressive § 7 Abs. 5a', () => {
     const acq = computeAcquisitionCosts(input);
     const elig = depreciationEligibility(input, acq);
     expect(elig.degressive.eligible).toBe(false);
-    expect(elig.degressive.reasons).toEqual(['Anschaffung nicht bis Ende des Fertigstellungsjahres']);
+    expect(elig.degressive.reasons).toEqual([
+      'Anschaffung nicht bis Ende des Fertigstellungsjahres',
+    ]);
     expect(elig.effectiveMethod).toBe('linear');
     expect(elig.warnings.join()).toMatch(/linear verwendet/);
     expect(depreciationSchedule(input, acq, [], 1)[0]!.building).toBeCloseTo(4_313.2962, 6);
@@ -167,7 +184,8 @@ describe('depreciationSchedule – degressive § 7 Abs. 5a', () => {
       newBuild(500_000, (s) => {
         s.purchase.contractDate = date;
       });
-    const elig = (date: string) => depreciationEligibility(at(date), computeAcquisitionCosts(at(date))).degressive.eligible;
+    const elig = (date: string) =>
+      depreciationEligibility(at(date), computeAcquisitionCosts(at(date))).degressive.eligible;
     expect(elig('2023-09-30')).toBe(false);
     expect(elig(constructionStartFrom)).toBe(true);
     expect(constructionStartTo).toBe('2029-09-30');
@@ -220,7 +238,9 @@ describe('§ 7b special AfA', () => {
     const old = scenario((s) => {
       s.investor.depreciation.special7b = true;
     });
-    expect(depreciationEligibility(old, computeAcquisitionCosts(old)).special7b.reasons).toHaveLength(2);
+    expect(
+      depreciationEligibility(old, computeAcquisitionCosts(old)).special7b.reasons,
+    ).toHaveLength(2);
   });
 });
 
@@ -237,7 +257,10 @@ describe('properties', () => {
           s7b: fc.boolean(),
           report: fc.option(fc.integer({ min: 1, max: 60 }), { nil: undefined }),
           additions: fc.array(
-            fc.record({ calendarYear: fc.integer({ min: 2020, max: 2070 }), amount: fc.double({ min: -1_000, max: 200_000, noNaN: true }) }),
+            fc.record({
+              calendarYear: fc.integer({ min: 2020, max: 2070 }),
+              amount: fc.double({ min: -1_000, max: 200_000, noNaN: true }),
+            }),
             { maxLength: 4 },
           ),
         }),
@@ -247,12 +270,22 @@ describe('properties', () => {
           input.investor.depreciation.method = p.degressive ? 'degressive_7_5a' : 'linear';
           input.investor.depreciation.special7b = p.s7b;
           input.investor.depreciation.remainingUsefulLifeReportYears = p.report;
-          const acq: AcquisitionCosts = { ...computeAcquisitionCosts(input), buildingBasis: p.building, inventoryBasis: p.inventory };
+          const acq: AcquisitionCosts = {
+            ...computeAcquisitionCosts(input),
+            buildingBasis: p.building,
+            inventoryBasis: p.inventory,
+          };
           const rows = depreciationSchedule(input, acq, p.additions, 40);
-          const added = sum(p.additions.filter((a) => a.amount > 0 && a.calendarYear <= 2064).map((a) => a.amount));
+          const added = sum(
+            p.additions.filter((a) => a.amount > 0 && a.calendarYear <= 2064).map((a) => a.amount),
+          );
           const tol = 1e-6 * (1 + p.building + added);
-          expect(sum(rows.map((r) => r.building + r.special7b))).toBeLessThanOrEqual(p.building + added + tol);
-          expect(sum(rows.map((r) => r.inventory))).toBeLessThanOrEqual(p.inventory + 1e-6 * (1 + p.inventory));
+          expect(sum(rows.map((r) => r.building + r.special7b))).toBeLessThanOrEqual(
+            p.building + added + tol,
+          );
+          expect(sum(rows.map((r) => r.inventory))).toBeLessThanOrEqual(
+            p.inventory + 1e-6 * (1 + p.inventory),
+          );
           for (const r of rows) {
             expect(r.buildingBookValue).toBeGreaterThanOrEqual(0);
             expect(r.building).toBeGreaterThanOrEqual(0);

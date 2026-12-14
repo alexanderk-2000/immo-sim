@@ -38,7 +38,8 @@ export const LOSS_CARRYFORWARD_PARAMS: readonly LossCarryforwardParams[] = [
     unrestrictedLimitSingle: 1_000_000,
     rateAboveLimit: 0.6,
     meta: {
-      source: '§ 10d Abs. 2 Satz 1 EStG i. d. F. Wachstumschancengesetz v. 27.03.2024 (BGBl. 2024 I Nr. 108)',
+      source:
+        '§ 10d Abs. 2 Satz 1 EStG i. d. F. Wachstumschancengesetz v. 27.03.2024 (BGBl. 2024 I Nr. 108)',
       retrievedAt: '2026-12-14',
       validFrom: '2028',
       validTo: null,

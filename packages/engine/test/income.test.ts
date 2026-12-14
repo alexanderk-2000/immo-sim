@@ -19,8 +19,16 @@ describe('incomeTax § 32a EStG 2026, single', () => {
     [12_349, 0, 'y = 0,0001 → (0,0914 + 1.400)·0,0001 = 0,14 → 0'],
     [17_799, 1_034, 'y = 0,5451 → (498,4994 + 1.400)·0,5451 = 1.034,872 → 1.034'],
     [17_800, 1_035, 'z = 0,0001 → 0,2397 + 1.034,87 = 1.035,1097 → 1.035'],
-    [50_000, 10_548, 'z = 3,2201 → (557,3993 + 2.397)·3,2201 = 9.513,4612; + 1.034,87 = 10.548,33 → 10.548'],
-    [69_878, 18_213, 'z = 5,2079 → (901,4875 + 2.397)·5,2079 = 17.178,193; + 1.034,87 = 18.213,063 → 18.213'],
+    [
+      50_000,
+      10_548,
+      'z = 3,2201 → (557,3993 + 2.397)·3,2201 = 9.513,4612; + 1.034,87 = 10.548,33 → 10.548',
+    ],
+    [
+      69_878,
+      18_213,
+      'z = 5,2079 → (901,4875 + 2.397)·5,2079 = 17.178,193; + 1.034,87 = 18.213,063 → 18.213',
+    ],
     [69_879, 18_213, '0,42·69.879 = 29.349,18 − 11.135,63 = 18.213,55 → 18.213'],
     [100_000, 30_864, '42.000 − 11.135,63 = 30.864,37 → 30.864'],
     [277_825, 105_550, '116.686,50 − 11.135,63 = 105.550,87 → 105.550'],
@@ -86,7 +94,12 @@ describe('solidaritySurcharge §§ 3, 4 SolZG 2026', () => {
 describe('totalTax', () => {
   it('adds Soli and church tax on income tax (zvE 100.000 single, 9 %)', () => {
     // ESt 30.864; Soli min(1.697,52; 0,119 · 10.514 = 1.251,166) = 1.251,16; KiSt 0,09 · 30.864 = 2.777,76
-    const r = totalTax({ zvE: 100_000, calendarYear: 2026, assessment: 'single', churchRate: 0.09 });
+    const r = totalTax({
+      zvE: 100_000,
+      calendarYear: 2026,
+      assessment: 'single',
+      churchRate: 0.09,
+    });
     expect(r.incomeTax).toBe(30_864);
     expect(r.soli).toBeCloseTo(1_251.16, 10);
     expect(r.churchTax).toBeCloseTo(2_777.76, 10);
@@ -106,11 +119,18 @@ describe('properties', () => {
 
   it('total tax is monotonic non-decreasing in zvE', () => {
     fc.assert(
-      fc.property(zvE, fc.integer({ min: 0, max: 50_000 }), year, assessment, church, (x, d, calendarYear, a, c) => {
-        const lo = totalTax({ zvE: x, calendarYear, assessment: a, churchRate: c }).total;
-        const hi = totalTax({ zvE: x + d, calendarYear, assessment: a, churchRate: c }).total;
-        expect(hi).toBeGreaterThanOrEqual(lo);
-      }),
+      fc.property(
+        zvE,
+        fc.integer({ min: 0, max: 50_000 }),
+        year,
+        assessment,
+        church,
+        (x, d, calendarYear, a, c) => {
+          const lo = totalTax({ zvE: x, calendarYear, assessment: a, churchRate: c }).total;
+          const hi = totalTax({ zvE: x + d, calendarYear, assessment: a, churchRate: c }).total;
+          expect(hi).toBeGreaterThanOrEqual(lo);
+        },
+      ),
     );
   });
 
@@ -120,7 +140,8 @@ describe('properties', () => {
         const step = 1_000;
         const est = incomeTax(x + step, calendarYear, a) - incomeTax(x, calendarYear, a);
         expect(est).toBeLessThanOrEqual(0.45 * step + 2);
-        const t = (v: number) => totalTax({ zvE: v, calendarYear, assessment: a, churchRate: 0.09 }).total;
+        const t = (v: number) =>
+          totalTax({ zvE: v, calendarYear, assessment: a, churchRate: 0.09 }).total;
         expect(t(x + step) - t(x)).toBeLessThanOrEqual(0.45 * (1 + 0.119 + 0.09) * step + 3);
       }),
     );
@@ -150,7 +171,10 @@ describe('propertyTaxEffects (Differenzmethode, § 10d EStG)', () => {
   const single = { assessment: 'single' as const, churchRate: null };
 
   it('positive property income raises tax; effect = taxWith − taxWithout', () => {
-    const [r] = propertyTaxEffects([{ calendarYear: 2026, baseZvE: 50_000, propertyIncome: 50_000 }], single);
+    const [r] = propertyTaxEffects(
+      [{ calendarYear: 2026, baseZvE: 50_000, propertyIncome: 50_000 }],
+      single,
+    );
     // tax(100.000) = 30.864 + Soli 1.251,16; tax(50.000) = 10.548
     expect(r!.taxWith).toBeCloseTo(32_115.16, 8);
     expect(r!.taxWithout).toBe(10_548);
@@ -170,7 +194,12 @@ describe('propertyTaxEffects (Differenzmethode, § 10d EStG)', () => {
     );
     const t = (zvE: number, y: number) => totalTax({ zvE, calendarYear: y, ...single }).total;
     expect(r[0]).toMatchObject({ taxWith: t(30_000, 2026), lossCarryforward: 0 });
-    expect(r[1]).toMatchObject({ taxWith: 0, taxWithout: 10_548, effect: -10_548, lossCarryforward: 30_000 });
+    expect(r[1]).toMatchObject({
+      taxWith: 0,
+      taxWithout: 10_548,
+      effect: -10_548,
+      lossCarryforward: 30_000,
+    });
     expect(r[2]).toMatchObject({ taxWith: t(30_000, 2028), lossCarryforward: 0 });
     expect(r[3]).toMatchObject({ effect: 0, lossCarryforward: 0 });
   });
@@ -212,9 +241,14 @@ describe('propertyTaxEffects (Differenzmethode, § 10d EStG)', () => {
   });
 
   it('rejects invalid input', () => {
-    expect(() => propertyTaxEffects([{ calendarYear: 2026, baseZvE: -1, propertyIncome: 0 }], single)).toThrow(RangeError);
     expect(() =>
-      propertyTaxEffects([{ calendarYear: 2026, baseZvE: 0, propertyIncome: Number.POSITIVE_INFINITY }], single),
+      propertyTaxEffects([{ calendarYear: 2026, baseZvE: -1, propertyIncome: 0 }], single),
+    ).toThrow(RangeError);
+    expect(() =>
+      propertyTaxEffects(
+        [{ calendarYear: 2026, baseZvE: 0, propertyIncome: Number.POSITIVE_INFINITY }],
+        single,
+      ),
     ).toThrow(RangeError);
   });
 
@@ -222,7 +256,10 @@ describe('propertyTaxEffects (Differenzmethode, § 10d EStG)', () => {
     fc.assert(
       fc.property(
         fc.array(
-          fc.record({ baseZvE: fc.integer({ min: 0, max: 300_000 }), propertyIncome: fc.integer({ min: -100_000, max: 100_000 }) }),
+          fc.record({
+            baseZvE: fc.integer({ min: 0, max: 300_000 }),
+            propertyIncome: fc.integer({ min: -100_000, max: 100_000 }),
+          }),
           { minLength: 1, maxLength: 10 },
         ),
         (rows) => {
@@ -232,7 +269,9 @@ describe('propertyTaxEffects (Differenzmethode, § 10d EStG)', () => {
           let cum = 0;
           res.forEach((r, i) => {
             expect(r.lossCarryforward).toBeGreaterThanOrEqual(0);
-            expect(r.taxWithout).toBe(totalTax({ zvE: years[i]!.baseZvE, calendarYear: r.calendarYear, ...single }).total);
+            expect(r.taxWithout).toBe(
+              totalTax({ zvE: years[i]!.baseZvE, calendarYear: r.calendarYear, ...single }).total,
+            );
             cum += Math.max(0, -years[i]!.propertyIncome);
             expect(r.lossCarryforward).toBeLessThanOrEqual(cum + 1e-6);
             if (years[i]!.propertyIncome <= 0) expect(r.effect).toBeLessThanOrEqual(0);

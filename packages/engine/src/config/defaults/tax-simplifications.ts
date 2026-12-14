@@ -4,7 +4,8 @@ import type { ConfigMeta } from '../meta';
 export const INVENTORY_DEPRECIATION = {
   value: { usefulLifeYears: 10 },
   meta: {
-    source: 'BFH v. 03.08.2016, IX R 14/15 (Einbauküche eigenständiges Wirtschaftsgut, ND 10 Jahre)',
+    source:
+      'BFH v. 03.08.2016, IX R 14/15 (Einbauküche eigenständiges Wirtschaftsgut, ND 10 Jahre)',
     retrievedAt: '2026-12-14',
     validFrom: '2016',
     validTo: null,
@@ -44,7 +45,8 @@ export const DEGRESSIVE_SWITCH = {
 export const LAND_VALUE_SPLIT = {
   value: { method: 'residualBuildingValue' as const },
   meta: {
-    source: 'BMF Arbeitshilfe zur Aufteilung eines Gesamtkaufpreises (Stand 04/2024); BFH IX R 26/19',
+    source:
+      'BMF Arbeitshilfe zur Aufteilung eines Gesamtkaufpreises (Stand 04/2024); BFH IX R 26/19',
     retrievedAt: '2026-12-14',
     validFrom: '2020',
     validTo: null,

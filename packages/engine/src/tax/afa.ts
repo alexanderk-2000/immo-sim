@@ -83,7 +83,10 @@ export function depreciationEligibility(
   // completion year. Self-construction (Baubeginn) is not modelled.
   const deg = DEGRESSIVE_AFA_5A.value;
   const degReasons: string[] = [];
-  if (purchase.contractDate < deg.constructionStartFrom || purchase.contractDate > deg.constructionStartTo) {
+  if (
+    purchase.contractDate < deg.constructionStartFrom ||
+    purchase.contractDate > deg.constructionStartTo
+  ) {
     degReasons.push(
       `Kaufvertrag ${purchase.contractDate} außerhalb ${deg.constructionStartFrom} – ${deg.constructionStartTo}`,
     );
@@ -98,13 +101,18 @@ export function depreciationEligibility(
   const s7bReasons: string[] = [];
   const applicationFromYear = Number(s7b.buildingApplicationFrom.slice(0, 4));
   const applicationToYear = Number(s7b.buildingApplicationTo.slice(0, 4));
-  if (property.constructionYear < applicationFromYear || property.constructionYear > applicationToYear) {
+  if (
+    property.constructionYear < applicationFromYear ||
+    property.constructionYear > applicationToYear
+  ) {
     s7bReasons.push(
       `Baujahr ${property.constructionYear} (Näherung für Bauantrag) außerhalb ${applicationFromYear}–${applicationToYear}`,
     );
   }
   if (handoverYear > property.completionYear) {
-    s7bReasons.push('Anschaffung nicht bis Ende des Fertigstellungsjahres (§ 7b Abs. 1 Satz 1 EStG)');
+    s7bReasons.push(
+      'Anschaffung nicht bis Ende des Fertigstellungsjahres (§ 7b Abs. 1 Satz 1 EStG)',
+    );
   }
   const costPerSqm = acq.buildingBasis / property.livingArea;
   if (costPerSqm > s7b.maxCostPerSqm) {
@@ -119,7 +127,9 @@ export function depreciationEligibility(
     costPerSqm,
   };
   if (dep.special7b && special7b.eligible) {
-    warnings.push('§ 7b: Effizienzhaus 40 / QNG-Siegel und 10-jährige Vermietung werden als erfüllt angenommen.');
+    warnings.push(
+      '§ 7b: Effizienzhaus 40 / QNG-Siegel und 10-jährige Vermietung werden als erfüllt angenommen.',
+    );
   }
   if (dep.special7b && !special7b.eligible) {
     warnings.push(`§ 7b nicht anwendbar: ${s7bReasons.join('; ')}`);
@@ -128,7 +138,8 @@ export function depreciationEligibility(
   let effectiveMethod: DepreciationEligibility['effectiveMethod'] = 'linear';
   if (dep.method === 'degressive_7_5a') {
     if (degressive.eligible) effectiveMethod = 'degressive_7_5a';
-    else warnings.push(`Degressive AfA nicht anwendbar, linear verwendet: ${degReasons.join('; ')}`);
+    else
+      warnings.push(`Degressive AfA nicht anwendbar, linear verwendet: ${degReasons.join('; ')}`);
   }
 
   return {
@@ -202,7 +213,12 @@ export function depreciationSchedule(
       // § 7 Abs. 5a Satz 7 f. EStG: switch to AfA in gleichen Jahresbeträgen is allowed; afterwards the AfA is
       // "Restwert" × "nach Absatz 4 unter Berücksichtigung der Restnutzungsdauer maßgebender Prozentsatz",
       // i. e. Restwert / Restnutzungsdauer. Modelled as switch in the first year in which that yields more.
-      if (mode === 'degressive' && switchAllowed && remainingLife > 0 && 1 / remainingLife > degressiveRate) {
+      if (
+        mode === 'degressive' &&
+        switchAllowed &&
+        remainingLife > 0 &&
+        1 / remainingLife > degressiveRate
+      ) {
         mode = 'remainingLife';
       }
       if (mode === 'degressive') {

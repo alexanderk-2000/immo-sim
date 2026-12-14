@@ -38,7 +38,9 @@ describe('rng', () => {
   it('is reproducible for the same seed and differs between seeds', () => {
     expect(Array.from(draws(createRng(42), 50))).toEqual(Array.from(draws(createRng(42), 50)));
     expect(draws(createRng(42), 5)[0]).not.toBe(draws(createRng(43), 5)[0]);
-    expect(Array.from(draws(streamRng(7, 3, 0), 20))).toEqual(Array.from(draws(streamRng(7, 3, 0), 20)));
+    expect(Array.from(draws(streamRng(7, 3, 0), 20))).toEqual(
+      Array.from(draws(streamRng(7, 3, 0), 20)),
+    );
   });
 
   it('handles seeds above 2^32 and distinguishes the high word', () => {

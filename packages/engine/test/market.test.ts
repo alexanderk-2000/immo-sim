@@ -56,7 +56,12 @@ function recoverShocks(sim: Sim, initialMultiple = sim.processes.priceMultiple.l
   const pm = pr.priceMultiple;
   const beta = pm.rateSensitivity / pm.longRunMean;
   const n = m.paths * m.years;
-  const z = [new Float64Array(n), new Float64Array(n), new Float64Array(n), new Float64Array(n)] as const;
+  const z = [
+    new Float64Array(n),
+    new Float64Array(n),
+    new Float64Array(n),
+    new Float64Array(n),
+  ] as const;
   for (let p = 0; p < m.paths; p++) {
     let r = pr.interestRate.initial;
     let pi = pr.inflation.initial;
@@ -70,9 +75,15 @@ function recoverShocks(sim: Sim, initialMultiple = sim.processes.priceMultiple.l
       const lnmT = Math.log(m.priceMultiple[i]!);
       const th = pr.interestRate.longRunMean;
       z[0][i] = (rT - th - phi * (r - th)) / sd;
-      z[1][i] = (piT - pr.inflation.longRunMean - pr.inflation.persistence * (pi - pr.inflation.longRunMean)) / pr.inflation.volatility;
+      z[1][i] =
+        (piT -
+          pr.inflation.longRunMean -
+          pr.inflation.persistence * (pi - pr.inflation.longRunMean)) /
+        pr.inflation.volatility;
       z[2][i] = (uT - pr.marketRent.persistence * u) / pr.marketRent.volatility;
-      z[3][i] = (lnmT - lnm - pm.meanReversion * (Math.log(pm.longRunMean) - lnm) - beta * (rT - r)) / pm.volatility;
+      z[3][i] =
+        (lnmT - lnm - pm.meanReversion * (Math.log(pm.longRunMean) - lnm) - beta * (rT - r)) /
+        pm.volatility;
       r = rT;
       pi = piT;
       u = uT;
@@ -186,7 +197,13 @@ describe('simulateMarketPaths', () => {
     console.log(`market paths 10,000 × 30: ${ms.toFixed(1)} ms`);
     expect(ms).toBeLessThan(1000);
     const n = 100 * 30;
-    for (const key of ['interestRate', 'inflation', 'marketRentGrowth', 'priceMultiple', 'rentIndex'] as const) {
+    for (const key of [
+      'interestRate',
+      'inflation',
+      'marketRentGrowth',
+      'priceMultiple',
+      'rentIndex',
+    ] as const) {
       expect(Array.from(big[key].subarray(0, n))).toEqual(Array.from(small[key]));
     }
   });
@@ -202,7 +219,12 @@ describe('simulateMarketPaths', () => {
 describe('price multiple', () => {
   it('reacts to rate changes by rateSensitivity points per 1.0 at the long-run multiple', () => {
     const sim = makeSim({ horizonYears: 1 });
-    Object.assign(sim.processes.interestRate, { model: 'ar1', initial: 0.035, longRunMean: 0.045, meanReversion: 1 });
+    Object.assign(sim.processes.interestRate, {
+      model: 'ar1',
+      initial: 0.035,
+      longRunMean: 0.045,
+      meanReversion: 1,
+    });
     sim.processes.priceMultiple.rateSensitivity = -250;
     const m = expectedMarketPath(sim);
     // +1 pp → ln m changes by −250/25 · 0.01 = −0.1
@@ -250,7 +272,11 @@ describe('regime switching', () => {
 
   it('applies the crisis multiple shock once on entering a crisis', () => {
     const sim = regimeSim();
-    Object.assign(sim.processes.priceMultiple, { volatility: 0, meanReversion: 0, rateSensitivity: 0 });
+    Object.assign(sim.processes.priceMultiple, {
+      volatility: 0,
+      meanReversion: 0,
+      rateSensitivity: 0,
+    });
     const m = simulateMarketPaths(sim, { paths: 200 });
     let entries = 0;
     for (let p = 0; p < m.paths; p++) {
@@ -290,11 +316,16 @@ describe('expectedMarketPath', () => {
     let cpi = 1;
     let rent = 1;
     for (let t = 0; t < years; t++) {
-      const r = Math.max(pr.interestRate.floor, th + phi ** (t + 1) * (pr.interestRate.initial - th));
+      const r = Math.max(
+        pr.interestRate.floor,
+        th + phi ** (t + 1) * (pr.interestRate.initial - th),
+      );
       const mu = pr.inflation.longRunMean;
       const pi = mu + pr.inflation.persistence ** (t + 1) * (pr.inflation.initial - mu);
       const g = pi + pr.marketRent.realSpread;
-      lnm += pm.meanReversion * (Math.log(pm.longRunMean) - lnm) + (pm.rateSensitivity / pm.longRunMean) * (r - rPrev);
+      lnm +=
+        pm.meanReversion * (Math.log(pm.longRunMean) - lnm) +
+        (pm.rateSensitivity / pm.longRunMean) * (r - rPrev);
       rPrev = r;
       cpi *= 1 + pi;
       rent *= 1 + g;
@@ -303,35 +334,44 @@ describe('expectedMarketPath', () => {
     return rows;
   }
 
-  it.each(['vasicek', 'ar1'] as const)('matches the analytic mean-reversion recursion (%s)', (model) => {
-    const sim = makeSim({ horizonYears: 25 });
-    sim.processes.interestRate.model = model;
-    sim.processes.interestRate.initial = 0.05;
-    sim.processes.regimeSwitching = {
-      enabled: true,
-      pNormalToCrisis: 1,
-      pCrisisToNormal: 0,
-      crisisVolatilityMultiplier: 3,
-      crisisMultipleShock: -0.3,
-    };
-    const m = expectedMarketPath(sim, { initialPriceMultiple: 22 });
-    expect(m.paths).toBe(1);
-    const rows = analytic(sim, 25, 22);
-    rows.forEach((row, t) => {
-      expect(m.interestRate[t]).toBeCloseTo(row.r, 14);
-      expect(m.inflation[t]).toBeCloseTo(row.pi, 14);
-      expect(m.marketRentGrowth[t]).toBeCloseTo(row.g, 14);
-      expect(m.priceMultiple[t]).toBeCloseTo(row.m, 10);
-      expect(m.cpiIndex[t]).toBeCloseTo(row.cpi, 12);
-      expect(m.rentIndex[t]).toBeCloseTo(row.rent, 12);
-      expect(m.regime[t]).toBe(0);
-    });
-  });
+  it.each(['vasicek', 'ar1'] as const)(
+    'matches the analytic mean-reversion recursion (%s)',
+    (model) => {
+      const sim = makeSim({ horizonYears: 25 });
+      sim.processes.interestRate.model = model;
+      sim.processes.interestRate.initial = 0.05;
+      sim.processes.regimeSwitching = {
+        enabled: true,
+        pNormalToCrisis: 1,
+        pCrisisToNormal: 0,
+        crisisVolatilityMultiplier: 3,
+        crisisMultipleShock: -0.3,
+      };
+      const m = expectedMarketPath(sim, { initialPriceMultiple: 22 });
+      expect(m.paths).toBe(1);
+      const rows = analytic(sim, 25, 22);
+      rows.forEach((row, t) => {
+        expect(m.interestRate[t]).toBeCloseTo(row.r, 14);
+        expect(m.inflation[t]).toBeCloseTo(row.pi, 14);
+        expect(m.marketRentGrowth[t]).toBeCloseTo(row.g, 14);
+        expect(m.priceMultiple[t]).toBeCloseTo(row.m, 10);
+        expect(m.cpiIndex[t]).toBeCloseTo(row.cpi, 12);
+        expect(m.rentIndex[t]).toBeCloseTo(row.rent, 12);
+        expect(m.regime[t]).toBe(0);
+      });
+    },
+  );
 
   it('uses φ = e^{−κ} for Vasicek, 1 − κ for AR(1), and handles κ = 0', () => {
     const ir = { ...D.interestRate };
-    expect(interestRateTransition({ ...ir, model: 'vasicek' }).phi).toBeCloseTo(Math.exp(-0.15), 15);
+    expect(interestRateTransition({ ...ir, model: 'vasicek' }).phi).toBeCloseTo(
+      Math.exp(-0.15),
+      15,
+    );
     expect(interestRateTransition({ ...ir, model: 'ar1' })).toEqual({ phi: 0.85, sd: 0.008 });
-    expect(interestRateTransition({ ...ir, model: 'vasicek', meanReversion: 0 })).toEqual({ phi: 1, sd: 0.008 });
+    expect(interestRateTransition({ ...ir, model: 'vasicek', meanReversion: 0 })).toEqual({
+      phi: 1,
+      sd: 0.008,
+    });
   });
 });

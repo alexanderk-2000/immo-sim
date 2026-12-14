@@ -53,7 +53,11 @@ export function incomeTax(zvE: number, calendarYear: number, assessment: Assessm
  * Simplification: the statutory base is the income tax computed with Kinderfreibeträge (§ 3 Abs. 2);
  * children are not modelled, so the tariff income tax is used.
  */
-export function solidaritySurcharge(incomeTaxAmount: number, calendarYear: number, assessment: Assessment): number {
+export function solidaritySurcharge(
+  incomeTaxAmount: number,
+  calendarYear: number,
+  assessment: Assessment,
+): number {
   const p = pickByYear(SOLI_PARAMS, calendarYear).entry;
   const limit = p.exemptionLimitSingle * (assessment === 'joint' ? 2 : 1);
   if (incomeTaxAmount <= limit) return 0;
@@ -80,7 +84,11 @@ export function totalTax(p: {
 }
 
 /** Maximum carryforward deductible in a year with a positive amount of income, § 10d Abs. 2 Satz 1 EStG. */
-function maxCarryforwardDeduction(income: number, calendarYear: number, assessment: Assessment): number {
+function maxCarryforwardDeduction(
+  income: number,
+  calendarYear: number,
+  assessment: Assessment,
+): number {
   const p = pickByYear(LOSS_CARRYFORWARD_PARAMS, calendarYear).entry;
   const limit = p.unrestrictedLimitSingle * (assessment === 'joint' ? 2 : 1);
   return Math.min(income, limit) + p.rateAboveLimit * Math.max(0, income - limit);
@@ -113,7 +121,9 @@ export function propertyTaxEffects(
   let carryforward = 0;
   return years.map(({ calendarYear, baseZvE, propertyIncome }) => {
     if (!(baseZvE >= 0) || !Number.isFinite(baseZvE)) {
-      throw new RangeError(`propertyTaxEffects: baseZvE must be finite and ≥ 0, got ${baseZvE} (${calendarYear})`);
+      throw new RangeError(
+        `propertyTaxEffects: baseZvE must be finite and ≥ 0, got ${baseZvE} (${calendarYear})`,
+      );
     }
     if (!Number.isFinite(propertyIncome)) {
       throw new RangeError(`propertyTaxEffects: propertyIncome must be finite (${calendarYear})`);
@@ -124,13 +134,22 @@ export function propertyTaxEffects(
       zvEWith = 0;
       carryforward += -combined;
     } else {
-      const deduction = Math.min(carryforward, maxCarryforwardDeduction(combined, calendarYear, p.assessment));
+      const deduction = Math.min(
+        carryforward,
+        maxCarryforwardDeduction(combined, calendarYear, p.assessment),
+      );
       carryforward -= deduction;
       zvEWith = combined - deduction;
     }
     const common = { calendarYear, assessment: p.assessment, churchRate: p.churchRate };
     const taxWith = totalTax({ ...common, zvE: zvEWith }).total;
     const taxWithout = totalTax({ ...common, zvE: baseZvE }).total;
-    return { calendarYear, taxWith, taxWithout, effect: taxWith - taxWithout, lossCarryforward: carryforward };
+    return {
+      calendarYear,
+      taxWith,
+      taxWithout,
+      effect: taxWith - taxWithout,
+      lossCarryforward: carryforward,
+    };
   });
 }

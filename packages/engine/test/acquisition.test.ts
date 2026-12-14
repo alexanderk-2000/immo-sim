@@ -52,7 +52,12 @@ describe('computeAcquisitionCosts', () => {
   it('caps the land share at 1 when the land value exceeds the price', () => {
     const acq = computeAcquisitionCosts(
       scenario((s) => {
-        s.property.land = { mode: 'standardLandValue', standardLandValuePerSqm: 50_000, plotArea: 780, ownershipShare: 0.028 };
+        s.property.land = {
+          mode: 'standardLandValue',
+          standardLandValuePerSqm: 50_000,
+          plotArea: 780,
+          ownershipShare: 0.028,
+        };
       }),
     );
     expect(acq.landShare).toBe(1);
@@ -60,7 +65,12 @@ describe('computeAcquisitionCosts', () => {
   });
 
   it('landShareOf handles a zero real-estate price', () => {
-    const land = { mode: 'standardLandValue' as const, standardLandValuePerSqm: 100, plotArea: 10, ownershipShare: 1 };
+    const land = {
+      mode: 'standardLandValue' as const,
+      standardLandValuePerSqm: 100,
+      plotArea: 10,
+      ownershipShare: 1,
+    };
     expect(landShareOf(land, 0)).toBe(1);
     expect(landShareOf({ ...land, standardLandValuePerSqm: 0 }, 0)).toBe(0);
   });

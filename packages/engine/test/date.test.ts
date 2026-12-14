@@ -41,7 +41,15 @@ describe('date utils', () => {
   it('parses, validates and formats', () => {
     expect(parseIsoDate('2027-07-01')).toEqual({ year: 2027, month: 7, day: 1 });
     expect(isValidIsoDate('2024-02-29')).toBe(true);
-    for (const bad of ['2027-02-29', '2027-13-01', '2027-00-10', '2027-1-01', 'x', '2027-04-31', '2027-01-00']) {
+    for (const bad of [
+      '2027-02-29',
+      '2027-13-01',
+      '2027-00-10',
+      '2027-1-01',
+      'x',
+      '2027-04-31',
+      '2027-01-00',
+    ]) {
       expect(isValidIsoDate(bad)).toBe(false);
     }
     expect(() => parseIsoDate('2027-02-30')).toThrow(RangeError);
@@ -104,8 +112,14 @@ describe('date utils', () => {
   });
 
   const dateArb = fc
-    .record({ y: fc.integer({ min: 200, max: 9000 }), m: fc.integer({ min: 1, max: 12 }), d: fc.integer({ min: 1, max: 31 }) })
-    .map(({ y, m, d }) => formatIsoDate({ year: y, month: m, day: Math.min(d, daysInMonth(y, m)) }));
+    .record({
+      y: fc.integer({ min: 200, max: 9000 }),
+      m: fc.integer({ min: 1, max: 12 }),
+      d: fc.integer({ min: 1, max: 31 }),
+    })
+    .map(({ y, m, d }) =>
+      formatIsoDate({ year: y, month: m, day: Math.min(d, daysInMonth(y, m)) }),
+    );
 
   it('property: day-number round trip and addDays consistency', () => {
     fc.assert(

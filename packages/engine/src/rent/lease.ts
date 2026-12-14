@@ -143,7 +143,8 @@ export function projectLease(
   // ---- initial tenancy ----
   const current = lease.currentMonthlyColdRent;
   const tenancyStartG = monthOf(lease.tenancyStart);
-  const lastIncreaseG = lease.lastIncreaseDate !== undefined ? monthOf(lease.lastIncreaseDate) : null;
+  const lastIncreaseG =
+    lease.lastIncreaseDate !== undefined ? monthOf(lease.lastIncreaseDate) : null;
   const allSteps =
     lease.contract.type === 'graduated'
       ? lease.contract.steps
@@ -224,7 +225,8 @@ export function projectLease(
           .filter((x) => x.dateG < g && x.dateG >= g - law.cappingPeriodMonths)
           .reduce((s, x) => s + x.monthlyLevy, 0),
       );
-      const cap556d = m.localComparativeRentPerSqm * area * (1 + law.rentControlMarkup) + modernizationAllowance;
+      const cap556d =
+        m.localComparativeRentPerSqm * area * (1 + law.rentControlMarkup) + modernizationAllowance;
       // § 556e Abs. 1: previous tenant's rent may be kept; increases agreed in the last year before the end are disregarded.
       let previousRent =
         tenancy.rent -
@@ -268,7 +270,12 @@ export function projectLease(
       out.turnover = true;
       const reletYear = yearOfMonth(startG) - opts.startYear;
       if (reletYear < years) {
-        result[reletYear]!.increases.push({ date: firstOfMonthIso(startG), from, to: newRent, reason: 'relet' });
+        result[reletYear]!.increases.push({
+          date: firstOfMonthIso(startG),
+          from,
+          to: newRent,
+          reason: 'relet',
+        });
       }
     } else if (occupied) {
       applyLandlordActions(g);
@@ -322,7 +329,9 @@ export function projectLease(
       const lowRent = tenancy.rent / area < law.modernizationLowRentThreshold;
       const capPerSqm = lowRent ? law.modernizationCapPerSqmLowRent : law.modernizationCapPerSqm;
       const windowStart = g - law.modernizationCapPeriodYears * 12;
-      const used = tenancy.levies.filter((l) => l.g > windowStart).reduce((s, l) => s + l.amount, 0);
+      const used = tenancy.levies
+        .filter((l) => l.g > windowStart)
+        .reduce((s, l) => s + l.amount, 0);
       const amount = Math.min(mod.monthlyLevy, capPerSqm * area - used);
       if (amount > EPS) {
         tenancy.levies.push({ g, amount });
@@ -334,7 +343,9 @@ export function projectLease(
     if (g < tenancy.lastChangeG + law.minMonthsSinceLastIncrease) return;
     const windowStart = g - law.cappingPeriodMonths;
     // § 558 Abs. 3: Kappungsgrenze relative to the rent 3 years before the effective date; §§ 559–560 increases excluded.
-    const leviesInWindow = tenancy.levies.filter((l) => l.g > windowStart).reduce((s, l) => s + l.amount, 0);
+    const leviesInWindow = tenancy.levies
+      .filter((l) => l.g > windowStart)
+      .reduce((s, l) => s + l.amount, 0);
     const capLimit = rentAt(windowStart) * (1 + lease.cappingLimit) + leviesInWindow;
     const comparative = marketAt(g).localComparativeRentPerSqm * area;
     const target = Math.min(comparative, capLimit);

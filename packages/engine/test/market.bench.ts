@@ -24,7 +24,12 @@ const sim: ScenarioInput['simulation'] = {
       crisisMultipleShock: -0.1,
     },
   },
-  idiosyncratic: { componentCostLogSd: 0.2, componentFailureWeibullShape: 3, specialLevyProbability: 0.02, specialLevyPerSqm: 50 },
+  idiosyncratic: {
+    componentCostLogSd: 0.2,
+    componentFailureWeibullShape: 3,
+    specialLevyProbability: 0.02,
+    specialLevyPerSqm: 50,
+  },
 };
 
 describe('market paths benchmark', () => {
@@ -38,6 +43,8 @@ describe('market paths benchmark', () => {
       times.push(performance.now() - t0);
     }
     times.sort((a, b) => a - b);
-    console.log(`median ${times[runs >> 1]!.toFixed(1)} ms, min ${times[0]!.toFixed(1)} ms, max ${times[runs - 1]!.toFixed(1)} ms`);
+    console.log(
+      `median ${times[runs >> 1]!.toFixed(1)} ms, min ${times[0]!.toFixed(1)} ms, max ${times[runs - 1]!.toFixed(1)} ms`,
+    );
   });
 });

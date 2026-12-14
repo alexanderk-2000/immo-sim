@@ -57,7 +57,8 @@ export function irr(cashflows: number[]): number | null {
     const f = npv(rate, cashflows);
     let root: number | null = null;
     if (f === 0) root = rate;
-    else if (prevF !== 0 && Math.sign(f) !== Math.sign(prevF)) root = refine(cashflows, prevRate, rate);
+    else if (prevF !== 0 && Math.sign(f) !== Math.sign(prevF))
+      root = refine(cashflows, prevRate, rate);
     if (root !== null && (best === null || Math.abs(root) < Math.abs(best))) best = root;
     prevRate = rate;
     prevF = f;

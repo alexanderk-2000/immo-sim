@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import fc from 'fast-check';
 import { MARKET_PROCESS_DEFAULTS } from '../src/config/defaults/market';
-import { cholesky, isPositiveDefinite, nearestCorrelation, symmetricEigen } from '../src/math/cholesky';
+import {
+  cholesky,
+  isPositiveDefinite,
+  nearestCorrelation,
+  symmetricEigen,
+} from '../src/math/cholesky';
 
 function mulLLt(l: number[][]): number[][] {
   const n = l.length;
@@ -83,10 +88,17 @@ describe('symmetricEigen', () => {
       [2 - Math.SQRT2, 2, 2 + Math.SQRT2].map((x) => +x.toFixed(10)),
     );
     const rec = m.map((row, i) =>
-      row.map((_, j) => values.reduce((s, lam, k) => s + vectors[i]![k]! * lam * vectors[j]![k]!, 0)),
+      row.map((_, j) =>
+        values.reduce((s, lam, k) => s + vectors[i]![k]! * lam * vectors[j]![k]!, 0),
+      ),
     );
     expectClose(rec, m, 1e-10);
-    expect(symmetricEigen([[3, 0], [0, 1]]).values).toEqual([3, 1]);
+    expect(
+      symmetricEigen([
+        [3, 0],
+        [0, 1],
+      ]).values,
+    ).toEqual([3, 1]);
   });
 });
 
@@ -139,17 +151,20 @@ describe('nearestCorrelation', () => {
 
   it('always yields a Cholesky-factorisable unit-diagonal matrix (property)', () => {
     fc.assert(
-      fc.property(fc.array(fc.double({ min: -1, max: 1, noNaN: true }), { minLength: 6, maxLength: 6 }), (o) => {
-        const m = [
-          [1, o[0]!, o[1]!, o[2]!],
-          [o[0]!, 1, o[3]!, o[4]!],
-          [o[1]!, o[3]!, 1, o[5]!],
-          [o[2]!, o[4]!, o[5]!, 1],
-        ];
-        const c = nearestCorrelation(m);
-        expect(() => cholesky(c)).not.toThrow();
-        c.forEach((row, i) => expect(row[i]).toBe(1));
-      }),
+      fc.property(
+        fc.array(fc.double({ min: -1, max: 1, noNaN: true }), { minLength: 6, maxLength: 6 }),
+        (o) => {
+          const m = [
+            [1, o[0]!, o[1]!, o[2]!],
+            [o[0]!, 1, o[3]!, o[4]!],
+            [o[1]!, o[3]!, 1, o[5]!],
+            [o[2]!, o[4]!, o[5]!, 1],
+          ];
+          const c = nearestCorrelation(m);
+          expect(() => cholesky(c)).not.toThrow();
+          c.forEach((row, i) => expect(row[i]).toBe(1));
+        },
+      ),
       { numRuns: 200 },
     );
   });

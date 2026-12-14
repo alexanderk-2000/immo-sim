@@ -39,7 +39,10 @@ describe('simulateEtf Vorabpauschale', () => {
   it('applies partial exemption and saver allowance', () => {
     expect(simulateEtf(base()).years[0]!.taxPaid).toBeCloseTo(224 * 0.26375, 9);
     expect(simulateEtf(base({ saverAllowance: 1_000 })).years[0]!.taxPaid).toBe(0);
-    expect(simulateEtf(base({ saverAllowance: 100 })).years[0]!.taxPaid).toBeCloseTo(124 * 0.26375, 9);
+    expect(simulateEtf(base({ saverAllowance: 100 })).years[0]!.taxPaid).toBeCloseTo(
+      124 * 0.26375,
+      9,
+    );
   });
   it('caps VP at the actual gain', () => {
     expect(simulateEtf(base({ returns: [0.01] })).years[0]!.vorabpauschale).toBeCloseTo(100, 9);
@@ -50,14 +53,19 @@ describe('simulateEtf Vorabpauschale', () => {
     expect(y.taxPaid).toBe(0);
   });
   it('TER reduces growth multiplicatively', () => {
-    expect(simulateEtf(base({ ter: 0.002, baseRate: () => 0 })).years[0]!.valueBeforeTax).toBeCloseTo(
-      10_700 * 0.998,
-      9,
-    );
+    expect(
+      simulateEtf(base({ ter: 0.002, baseRate: () => 0 })).years[0]!.valueBeforeTax,
+    ).toBeCloseTo(10_700 * 0.998, 9);
   });
   it('a deposit has no VP in its first year; allowance resets yearly', () => {
     const r = simulateEtf(
-      base({ initialInvestment: 0, flows: [10_000, 0], returns: [0.5, 0.07], saverAllowance: 100, partialExemption: 0.3 }),
+      base({
+        initialInvestment: 0,
+        flows: [10_000, 0],
+        returns: [0.5, 0.07],
+        saverAllowance: 100,
+        partialExemption: 0.3,
+      }),
     );
     expect(r.years[0]!.vorabpauschale).toBe(0);
     expect(r.years[0]!.contribution).toBe(10_000);
@@ -96,7 +104,10 @@ describe('simulateEtf withdrawals and liquidation', () => {
     expect(r.liquidationValueAfterTax[0]!).toBeCloseTo(10_700 - (gain - 200) * 0.26375, 9);
   });
   it('liquidation value has no tax in a loss', () => {
-    expect(simulateEtf(base({ returns: [-0.2] })).liquidationValueAfterTax[0]).toBeCloseTo(8_000, 9);
+    expect(simulateEtf(base({ returns: [-0.2] })).liquidationValueAfterTax[0]).toBeCloseTo(
+      8_000,
+      9,
+    );
   });
   it('missing flows default to zero and empty horizon works', () => {
     const r = simulateEtf(base({ flows: [], returns: [0.05, 0.05] }));

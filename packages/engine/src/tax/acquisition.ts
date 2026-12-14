@@ -23,7 +23,10 @@ export interface AcquisitionCosts {
  * Land share of the real-estate price. Mode 'standardLandValue' uses the residual method
  * (see LAND_VALUE_SPLIT in config/defaults/tax-simplifications.ts): SIMPLIFICATION of the BMF Arbeitshilfe.
  */
-export function landShareOf(land: ScenarioInput['property']['land'], realEstatePrice: number): number {
+export function landShareOf(
+  land: ScenarioInput['property']['land'],
+  realEstatePrice: number,
+): number {
   if (land.mode === 'share') return land.landValueShare;
   const landValue = land.standardLandValuePerSqm * land.plotArea * land.ownershipShare;
   if (realEstatePrice <= 0) return landValue > 0 ? 1 : 0;
