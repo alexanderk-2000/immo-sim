@@ -128,7 +128,8 @@ export function projectLease(
       : 1;
 
   const eventByYear = new Map(events.map((e) => [e.calendarYear, e]));
-  const marketAt = (g: number): LeaseMarketYear => market[yearOfMonth(g) - opts.startYear]!;
+  const marketAt = (g: number): LeaseMarketYear =>
+    market[Math.min(yearOfMonth(g) - opts.startYear, years - 1)]!;
   const cpiAt = (g: number): number =>
     g < simStartG ? RENT_HISTORY_ASSUMPTIONS.value.priorCpiIndex : marketAt(g).cpiIndex;
 

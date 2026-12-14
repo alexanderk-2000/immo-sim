@@ -34,7 +34,9 @@ export function Histogram({ values, bins = 30, xLabel, asShare = true, ...rest }
   const option = useMemo<EChartsOption>(() => {
     const { edges, counts } = histogramBins(values, bins);
     const total = values.length || 1;
-    const labels = counts.map((_, i) => fmtAxis(((edges[i] ?? 0) + (edges[i + 1] ?? 0)) / 2));
+    const labels = counts.map((_, i) =>
+      fmtAxis(Math.round(((edges[i] ?? 0) + (edges[i + 1] ?? 0)) / 2)),
+    );
     return baseOption({
       tooltip: {
         trigger: 'axis',

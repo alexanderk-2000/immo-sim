@@ -19,7 +19,7 @@ export interface FanChartProps extends ChartBaseProps {
   yUnit?: string;
 }
 
-const BAND_COLORS = ['#bae6fd', '#7dd3fc', '#7dd3fc', '#bae6fd'];
+const BAND_COLORS = ['#7dd3fc', '#38bdf8', '#38bdf8', '#7dd3fc'];
 
 export function FanChart({ x, bands, xLabel, yUnit = '€', ...rest }: FanChartProps) {
   const option = useMemo<EChartsOption>(() => {
@@ -31,6 +31,7 @@ export function FanChart({ x, bands, xLabel, yUnit = '€', ...rest }: FanChartP
       data,
       showSymbol: false,
       lineStyle: { width: 0 },
+      itemStyle: { color },
       areaStyle: { color, opacity: 0.9 },
       tooltip: { show: false },
     });
