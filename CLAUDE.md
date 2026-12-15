@@ -44,15 +44,26 @@ Der Nutzer wünscht Arbeit mit Subagenten und jeweils passendem Modell:
 - **haiku**: mechanische Aufgaben (Umbenennungen, Formatierung, Fixtures abtippen, Doku-Pflege).
   Parallele Subagenten nur auf getrennten Modulen/Dateien; Hauptsession integriert und prüft.
 
+### Zusatzfunktionen (Nutzerwunsch, Welle 3)
+
+- **Datenraum & Exposé** (`/datenraum`): Upload mehrerer Dokumente → Claude API (`claude-opus-5-5`, Files API,
+  Structured Outputs) schlägt Eingaben mit Quellenzitat vor; Nutzer prüft und übernimmt. Server-Route nötig
+  (API-Key `ANTHROPIC_API_KEY` als Vercel-Env-Variable) – bewusste Ausnahme vom „kein Server-Roundtrip“-Prinzip,
+  das nur für die Rechenengine gilt.
+- **3D-Zwilling** (`/zwilling`): Grundrisse + Fotos → parametrisches 3D-Modell (Räume, Wände, Öffnungen) mit
+  three.js/react-three-fiber; Wohnfläche nach WoFlV und Bauteilzustand können ins Szenario übernommen werden.
+  Rekonstruktion aus Plänen, kein Aufmaß/keine Photogrammetrie.
+
 ## Qualitätskriterien
 
 - Engine-Testabdeckung ≥ 90 % (in `vitest.config.ts` erzwungen), inkl. Property-Tests (fast-check).
-- Jede Steuer-/Mietrechtsfunktion mit Grenzfall-Tests (15 %-Grenze, Verkauf Tag 3.650 vs. 3.651,
+- Jede Steuer-/Mietrechtsfunktion mit Grenzfall-Tests (15 %-Grenze, Verkauf am 10. Jahrestag vs. Folgetag, d. h. Tag 3.652 vs. 3.653 bzw. mit drei Schaltjahren 3.653 vs. 3.654 (§§ 187, 188 BGB),
   Kappungsgrenze nach 36 Monaten).
 - Keine stillen Annahmen: jeder Default im UI sichtbar und überschreibbar.
 
 ## Phasen
 
+- **Arbeitsmodus:** Phasen werden parallel bearbeitet (Wunsch des Nutzers); Modulverträge in `docs/engine-contracts.md`.
 - **Phase 0 – Setup & Datenmodell** ✅: Monorepo, zod-Schema `ScenarioInput`, `YearState`, Fixture
   „Berlin-ETW 2-Zimmer“, Stub `simulateDeterministic`.
 - **Phase 1 – Deterministische Engine**: `finance/loan.ts`, `rent/lease.ts`, `capex/components.ts`, `tax/afa.ts`,

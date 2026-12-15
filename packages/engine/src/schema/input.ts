@@ -255,7 +255,12 @@ export const exitSchema = z.object({
   valuation: z.discriminatedUnion('mode', [
     /** Price = multiple × annual net cold rent. */
     z.object({ mode: z.literal('multiple'), multiple: positive }),
-    z.object({ mode: z.literal('growth'), annualAppreciation: rate }),
+    z.object({
+      mode: z.literal('growth'),
+      annualAppreciation: rate,
+      /** Market value of the property (excl. inventory) at purchase; default = purchase price − inventory. */
+      initialMarketValue: positive.optional(),
+    }),
   ]),
 });
 
@@ -308,7 +313,7 @@ export const simulationSchema = z
         longRunMean: positive,
         meanReversion: z.number().min(0).max(1),
         volatility: z.number().nonnegative(),
-        /** Change in multiple per 1.0 (=100 pp) change of interest rate; negative. */
+        /** Change in multiple points per 1.0 (=100 pp) rate change, at the long-run multiple; −200 ≈ −8 % per +1 pp at M = 25. */
         rateSensitivity: z.number(),
       }),
       regimeSwitching: z

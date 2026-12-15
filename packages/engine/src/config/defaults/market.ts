@@ -19,7 +19,7 @@ export const MARKET_PROCESS_DEFAULTS = {
     },
     inflation: { initial: 0.022, longRunMean: 0.02, persistence: 0.6, volatility: 0.012 },
     marketRent: { realSpread: 0.005, persistence: 0.3, volatility: 0.02 },
-    priceMultiple: { longRunMean: 25, meanReversion: 0.1, volatility: 0.06, rateSensitivity: -8 },
+    priceMultiple: { longRunMean: 25, meanReversion: 0.1, volatility: 0.06, rateSensitivity: -200 },
     correlation: [
       [1, 0.4, 0.1, -0.5],
       [0.4, 1, 0.5, -0.1],
