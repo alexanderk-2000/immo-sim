@@ -517,8 +517,8 @@ export function TwinWorkbench() {
                       <tr className="text-left text-xs text-slate-500">
                         <th className="pb-1 font-medium">Bauteil</th>
                         <th className="pb-1 font-medium">Zustand</th>
-                        <th className="pb-1 text-right font-medium">Alter</th>
-                        <th className="pb-1 text-right font-medium">Rest</th>
+                        <th className="pb-1 pl-2 text-right font-medium">Alter</th>
+                        <th className="pb-1 pl-2 text-right font-medium">Rest</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -540,8 +540,13 @@ export function TwinWorkbench() {
                                 {c.condition}
                               </span>
                             </td>
-                            <td className="py-1.5 text-right tabular-nums">{m.ageYears} J.</td>
-                            <td className="py-1.5 text-right tabular-nums" title={m.basis}>
+                            <td className="py-1.5 pl-2 text-right whitespace-nowrap tabular-nums">
+                              {m.ageYears} J.
+                            </td>
+                            <td
+                              className="py-1.5 pl-2 text-right whitespace-nowrap tabular-nums"
+                              title={m.basis}
+                            >
                               {m.remainingLifeYears} J.
                             </td>
                           </tr>

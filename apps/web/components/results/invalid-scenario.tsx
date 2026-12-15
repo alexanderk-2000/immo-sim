@@ -1,17 +1,15 @@
 import Link from 'next/link';
 import type { OutcomeIssue } from './use-outcome';
 
-export function InvalidScenario({
-  name,
-  issues,
-}: {
-  name?: string;
-  issues: OutcomeIssue[];
-}) {
+export function InvalidScenario({ name, issues }: { name?: string; issues: OutcomeIssue[] }) {
   return (
-    <div role="alert" className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900">
+    <div
+      role="alert"
+      className="rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-900"
+    >
       <p className="font-semibold">
-        {name ? `Szenario „${name}“ ` : 'Das Szenario '}ist ungültig und kann nicht berechnet werden.
+        {name ? `Szenario „${name}“ ` : 'Das Szenario '}ist ungültig und kann nicht berechnet
+        werden.
       </p>
       <ul className="mt-2 list-disc space-y-0.5 pl-5">
         {issues.map((i, k) => (

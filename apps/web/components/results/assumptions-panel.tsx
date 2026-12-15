@@ -2,7 +2,11 @@ import type { ScenarioInput } from '@immo-sim/engine';
 import { formatEur, formatPct } from '@/lib/format';
 import { relevantConfig, tariffWarning } from './config-notes';
 
-const STATUS_LABEL = { verified: 'verifiziert', uncertain: 'unsicher', assumption: 'Annahme' } as const;
+const STATUS_LABEL = {
+  verified: 'verifiziert',
+  uncertain: 'unsicher',
+  assumption: 'Annahme',
+} as const;
 const STATUS_TONE = {
   verified: 'bg-emerald-100 text-emerald-800',
   uncertain: 'bg-amber-100 text-amber-900',
@@ -20,13 +24,22 @@ function keyAssumptions(s: ScenarioInput, exitYear: number): [string, string][] 
     ['Kaufpreis', formatEur(s.purchase.price)],
     ['Darlehen gesamt', formatEur(loanTotal)],
     ['Zins 1. Tranche', firstRate ? formatPct(firstRate.interestRate) : '–'],
-    ['Haltedauer', s.exit.holdingPeriod === 'optimal' ? `optimal (Jahr ${exitYear})` : `${exitYear} Jahre`],
+    [
+      'Haltedauer',
+      s.exit.holdingPeriod === 'optimal' ? `optimal (Jahr ${exitYear})` : `${exitYear} Jahre`,
+    ],
     ['Verkaufswert', valuation],
     ['Verkaufskosten', formatPct(s.exit.saleCostRate)],
-    ['AfA-Methode', s.investor.depreciation.method === 'linear' ? 'linear' : 'degressiv § 7 Abs. 5a EStG'],
+    [
+      'AfA-Methode',
+      s.investor.depreciation.method === 'linear' ? 'linear' : 'degressiv § 7 Abs. 5a EStG',
+    ],
     ['Veranlagung', s.investor.assessment === 'single' ? 'Einzel' : 'Zusammen (Splitting)'],
     ['Übriges zvE (Start)', formatEur(s.investor.otherTaxableIncome.start)],
-    ['ETF-Rendite / TER', `${formatPct(s.benchmark.expectedReturn)} / ${formatPct(s.benchmark.ter)}`],
+    [
+      'ETF-Rendite / TER',
+      `${formatPct(s.benchmark.expectedReturn)} / ${formatPct(s.benchmark.ter)}`,
+    ],
     ['Betriebskostenwachstum', formatPct(s.operatingCosts.costGrowthRate)],
     ['Startjahr', String(s.simulation.startYear)],
   ];
@@ -47,7 +60,10 @@ export function AssumptionsPanel({
   return (
     <div className="space-y-4">
       {warning && (
-        <div role="alert" className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">
+        <div
+          role="alert"
+          className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900"
+        >
           <p className="font-semibold">{warning.headline}</p>
           <p className="mt-1">{warning.detail}</p>
         </div>

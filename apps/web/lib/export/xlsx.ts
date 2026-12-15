@@ -15,7 +15,7 @@ const KPI_Z: Record<KpiFormat, string> = {
   year: '0',
   int: NUM,
 };
-const KIND_Z: Partial<Record<ValueKind, string>> = { eur: EUR, pct: PCT, num: '0.##' };
+const KIND_Z: Partial<Record<ValueKind, string>> = { eur: EUR, pct: PCT };
 
 type Cell = CellObject | string | null;
 
@@ -112,11 +112,7 @@ export async function buildWorkbook(
       text(e.year === s.bestExitYear ? 'ja' : ''),
     ]),
   ];
-  XLSX.utils.book_append_sheet(
-    wb,
-    sheet(XLSX, exitRows, fit(exitHeaderTxt, 14)),
-    'Exit-Matrix',
-  );
+  XLSX.utils.book_append_sheet(wb, sheet(XLSX, exitRows, fit(exitHeaderTxt, 14)), 'Exit-Matrix');
 
   // ETF-Vergleich
   const etfHeaderTxt = [
@@ -134,7 +130,10 @@ export async function buildWorkbook(
     [text('ETF-Vergleich (VOFI-Endvermögen)', true), null, null, null],
     [text('Endvermögen Immobilie'), numCell(s.terminalWealthProperty, EUR)],
     [text('Endvermögen ETF'), numCell(s.terminalWealthEtf, EUR)],
-    [text('Differenz Immobilie − ETF'), numCell(s.terminalWealthProperty - s.terminalWealthEtf, EUR)],
+    [
+      text('Differenz Immobilie − ETF'),
+      numCell(s.terminalWealthProperty - s.terminalWealthEtf, EUR),
+    ],
     [text('Fehlbetrag ETF (Entnahme > Bestand)'), numCell(s.etfShortfall, EUR)],
     [],
     etfHeaderTxt.map((h) => text(h, true)),
@@ -150,7 +149,11 @@ export async function buildWorkbook(
       numCell(e.closingValue, EUR),
     ]),
   ];
-  XLSX.utils.book_append_sheet(wb, sheet(XLSX, etfRows, [36, 16, 16, 16, 18, 16, 16, 24, 24]), 'ETF-Vergleich');
+  XLSX.utils.book_append_sheet(
+    wb,
+    sheet(XLSX, etfRows, [36, 16, 16, 16, 18, 16, 16, 24, 24]),
+    'ETF-Vergleich',
+  );
 
   // Annahmen
   const flat = flattenInput(scenario);
@@ -167,7 +170,11 @@ export async function buildWorkbook(
       return [text(e.label), val, text(e.path)];
     }),
     [],
-    [text('Hinweis: Keine Steuer- oder Anlageberatung. Modellrechnung auf Basis der angegebenen Annahmen.')],
+    [
+      text(
+        'Hinweis: Keine Steuer- oder Anlageberatung. Modellrechnung auf Basis der angegebenen Annahmen.',
+      ),
+    ],
   ];
   XLSX.utils.book_append_sheet(wb, sheet(XLSX, assumptionRows, [52, 28, 48]), 'Annahmen');
 

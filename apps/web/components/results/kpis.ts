@@ -162,5 +162,8 @@ export function bestIndex(kpi: Kpi[][], id: string): number | undefined {
     const b = vals[best]!.value!;
     if (dir === 'max' ? k.value > b : k.value < b) best = i;
   });
+  // No highlight if all comparable values are equal.
+  const nums = vals.flatMap((k) => (k && k.value !== null ? [k.value] : []));
+  if (nums.length > 1 && nums.every((n) => Math.abs(n - nums[0]!) < 1e-9)) return undefined;
   return best;
 }

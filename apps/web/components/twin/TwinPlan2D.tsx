@@ -155,7 +155,7 @@ export function TwinPlan2D({
           );
         })}
         <ScaleBar x={pad} y={vbH - pad / 2.5} />
-        <NorthArrow x={vbW - pad / 2} y={pad / 1.6} />
+        <NorthArrow x={vbW - pad / 1.6} y={pad / 1.6} />
       </svg>
     </div>
   );
@@ -233,7 +233,7 @@ function NorthArrow({ x, y }: { x: number; y: number }) {
         d={`M ${x} ${y - 0.3} L ${x + 0.12} ${y + 0.1} L ${x} ${y} L ${x - 0.12} ${y + 0.1} Z`}
         fill="#334155"
       />
-      <text x={x} y={y + 0.32} fontSize={0.16} textAnchor="middle" fill="#334155">
+      <text x={x} y={y + 0.3} fontSize={0.13} textAnchor="middle" fill="#334155">
         Plan-Oben
       </text>
     </g>

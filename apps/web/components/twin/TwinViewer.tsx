@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useFrame, useThree, type ThreeEvent } from '@react-three/fiber';
-import { Grid, Html, OrbitControls, PointerLockControls } from '@react-three/drei';
+import { Grid, OrbitControls, PointerLockControls } from '@react-three/drei';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import * as THREE from 'three';
 import {
@@ -105,7 +105,7 @@ export default function TwinViewer({
             elevation={levelElevation.get(room.levelId) ?? 0}
             selected={room.id === selectedRoomId}
             onSelect={mode === 'orbit' ? onSelectRoom : undefined}
-            showLabel={showLabels}
+            showLabel={showLabels && mode === 'orbit'}
           />
         ))}
         <Walls
@@ -206,23 +206,76 @@ function RoomFloor({
         />
       </mesh>
       {showLabel && (
-        <Html
-          position={[cx, 0.15, cz]}
-          center
-          zIndexRange={[20, 0]}
-          style={{ pointerEvents: 'none' }}
-        >
-          <div
-            className={`whitespace-nowrap rounded px-1.5 py-0.5 text-center text-[11px] leading-tight shadow-sm ${
-              selected ? 'bg-sky-700 text-white' : 'bg-white/85 text-slate-800'
-            }`}
-          >
-            <div className="font-medium">{room.name}</div>
-            <div className="tabular-nums">{formatNum(room.area)} m²</div>
-          </div>
-        </Html>
+        <RoomLabel
+          position={[cx, 1.4, cz]}
+          title={room.name}
+          subtitle={`${formatNum(room.area)} m²`}
+          selected={selected}
+        />
       )}
     </group>
+  );
+}
+
+/**
+ * Room label as a canvas-texture sprite (no DOM overlay: avoids extra React roots and keeps
+ * labels inside the WebGL scene). Drawn on top of walls so labels stay readable.
+ */
+function RoomLabel({
+  position,
+  title,
+  subtitle,
+  selected,
+}: {
+  position: [number, number, number];
+  title: string;
+  subtitle: string;
+  selected: boolean;
+}) {
+  const { texture, aspect } = useMemo(() => {
+    const scale = 2;
+    const font = `600 ${15 * scale}px system-ui, sans-serif`;
+    const font2 = `${13 * scale}px system-ui, sans-serif`;
+    const measure = document.createElement('canvas').getContext('2d')!;
+    measure.font = font;
+    const w1 = measure.measureText(title).width;
+    measure.font = font2;
+    const w2 = measure.measureText(subtitle).width;
+    const w = Math.ceil(Math.max(w1, w2) + 16 * scale);
+    const h = 44 * scale;
+    const canvas = document.createElement('canvas');
+    canvas.width = w;
+    canvas.height = h;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = selected ? 'rgba(3,105,161,0.95)' : 'rgba(255,255,255,0.9)';
+    ctx.beginPath();
+    ctx.roundRect(0, 0, w, h, 6 * scale);
+    ctx.fill();
+    ctx.fillStyle = selected ? '#ffffff' : '#0f172a';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.font = font;
+    ctx.fillText(title, w / 2, h * 0.33);
+    ctx.font = font2;
+    ctx.fillStyle = selected ? '#e0f2fe' : '#334155';
+    ctx.fillText(subtitle, w / 2, h * 0.72);
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 4;
+    return { texture, aspect: w / h };
+  }, [title, subtitle, selected]);
+  useEffect(() => () => texture.dispose(), [texture]);
+  const height = 0.75;
+  return (
+    <sprite position={position} scale={[height * aspect, height, 1]} renderOrder={10}>
+      <spriteMaterial
+        map={texture}
+        depthTest={false}
+        depthWrite={false}
+        transparent
+        toneMapped={false}
+      />
+    </sprite>
   );
 }
 
@@ -445,7 +498,7 @@ function Railings({
 function OrbitRig({ span }: { span: number }) {
   const camera = useThree((s) => s.camera);
   useEffect(() => {
-    camera.position.set(span * 0.55, span * 0.95, span * 0.95);
+    camera.position.set(span * 0.3, span * 1.25, span * 0.85);
     camera.lookAt(0, 0, 0);
   }, [camera, span]);
   return (
@@ -480,7 +533,7 @@ function WalkRig({
     const [x, z] = start ? toWorld(polygonCentroid(start.polygon)) : [0, 0];
     const elev = model.levels.find((l) => l.id === start?.levelId)?.elevation ?? 0;
     camera.position.set(x, elev + EYE_HEIGHT, z);
-    camera.lookAt(x, elev + EYE_HEIGHT, z - 1);
+    camera.lookAt(x, elev + EYE_HEIGHT - 0.2, z + 1);
   }, [camera, model, toWorld]);
 
   useEffect(() => {

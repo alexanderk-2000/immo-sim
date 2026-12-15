@@ -15,8 +15,7 @@ export interface OutcomeIssue {
 }
 
 export type Outcome =
-  | { ok: true; scenario: ScenarioInput; result: PathResult }
-  | { ok: false; issues: OutcomeIssue[] };
+  { ok: true; scenario: ScenarioInput; result: PathResult } | { ok: false; issues: OutcomeIssue[] };
 
 const cache = new Map<string, Outcome>();
 const CACHE_LIMIT = 12;

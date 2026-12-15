@@ -35,6 +35,8 @@ export function ResultChart({
       chartRef.current = chart;
       if (printable) {
         chart.on('finished', () => {
+          // Skip snapshots while the canvas is hidden/collapsed (e.g. print media) to keep the last good one.
+          if (el.clientWidth < 200) return;
           setImage(chart.getDataURL({ type: 'png', pixelRatio: 2, backgroundColor: '#fff' }));
         });
       }

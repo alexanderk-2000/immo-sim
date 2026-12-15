@@ -43,6 +43,16 @@ export interface SolveOptions {
   /** Bracket expansions per side (lo/2, hi×2), default 3. */
   maxExpansions?: number;
   financing?: FinancingMode;
+  /** Per-criterion bracket overriding lo/hi (e. g. from an earlier solve). */
+  brackets?: ({ lo: number; hi: number } | undefined)[];
+  /**
+   * Only the overall maximum is needed (sensitivity table): criteria are solved cheapest first (deterministic,
+   * then MC), and a criterion already satisfied at the running minimum is not solved further (its result is
+   * then the lower bound `maxPrice` with `lowerBoundOnly: true`).
+   */
+  overallOnly?: boolean;
+  /** Root finder on the price; default 'interpolation' (safeguarded regula falsi), see `bisectMax`. */
+  method?: 'bisection' | 'interpolation';
   runMc?: McRunner;
   onProgress?: (p: SolverProgress) => void;
   /** Clock for `runtimeMs` (default performance.now); not used in the computation itself. */
@@ -67,6 +77,8 @@ export interface CriterionResult {
   /** Criterion statistic at `maxPrice` (if numeric). */
   valueAtMax: number | null;
   iterations: number;
+  /** maxPrice is only a lower bound (overallOnly mode: satisfied at the binding price, not solved further). */
+  lowerBoundOnly?: boolean;
 }
 
 export interface SolveResult {
@@ -161,17 +173,45 @@ export function solveMaxPrice(
     return out.sort((a, b) => a[0] - b[0]);
   };
 
-  const results: CriterionResult[] = [];
+  const results: CriterionResult[] = new Array<CriterionResult>(criteria.length);
   const warnings: SolverWarning[] = [];
   let iterations = 0;
-  for (criterionIndex = 0; criterionIndex < criteria.length; criterionIndex++) {
+  const order = criteria.map((_, i) => i);
+  if (opts.overallOnly) {
+    order.sort((a, b) => Number(!isDeterministic(criteria[a]!)) - Number(!isDeterministic(criteria[b]!)));
+  }
+  let runningMin: number | null = null;
+  for (criterionIndex of order) {
     const c = criteria[criterionIndex]!;
-    const outcome = bisectMax((p) => evaluate(c, p).satisfied, {
-      lo: opts.lo ?? 0.3 * offerPrice,
-      hi: opts.hi ?? 2 * offerPrice,
+    if (opts.overallOnly && runningMin !== null) {
+      const v = evaluate(c, runningMin);
+      if (v.satisfied) {
+        results[criterionIndex] = {
+          criterion: c,
+          label: criterionLabel(c),
+          maxPrice: runningMin,
+          bracket: null,
+          valueAtMax: v.value,
+          iterations: 0,
+          lowerBoundOnly: true,
+        };
+        continue;
+      }
+    }
+    const br = opts.brackets?.[criterionIndex];
+    let lo = br?.lo ?? opts.lo ?? 0.3 * offerPrice;
+    let hi = br?.hi ?? opts.hi ?? 2 * offerPrice;
+    if (opts.overallOnly && runningMin !== null) {
+      hi = Math.min(hi, runningMin);
+      lo = Math.min(lo, hi / 2);
+    }
+    const outcome = bisectMax((p) => evaluate(c, p).margin, {
+      lo,
+      hi,
       tolerance,
       ...(opts.maxExpansions !== undefined ? { maxExpansions: opts.maxExpansions } : {}),
-      known: () => knownValues(c).map(([p, v]) => [p, v.satisfied] as [number, boolean]),
+      ...(opts.method ? { method: opts.method } : {}),
+      known: () => knownValues(c).map(([p, v]) => [p, v.margin] as [number, number]),
     });
     let maxPrice: MaxPrice;
     let bracket: [number, number] | null = null;
@@ -184,14 +224,32 @@ export function solveMaxPrice(
     } else {
       maxPrice = outcome.kind === 'never' ? null : 'unbounded';
     }
-    results.push({
+    results[criterionIndex] = {
       criterion: c,
       label: criterionLabel(c),
       maxPrice,
       bracket,
       valueAtMax,
       iterations: outcome.kind === 'found' ? outcome.iterations : 0,
-    });
+    };
+    if (typeof maxPrice === 'number' && (runningMin === null || maxPrice < runningMin)) {
+      runningMin = maxPrice;
+    }
+    if (opts.overallOnly && maxPrice === null) {
+      // The overall result is null already; the remaining criteria are not evaluated.
+      for (const j of order) {
+        results[j] ??= {
+          criterion: criteria[j]!,
+          label: criterionLabel(criteria[j]!),
+          maxPrice: 'unbounded',
+          bracket: null,
+          valueAtMax: null,
+          iterations: 0,
+          lowerBoundOnly: true,
+        };
+      }
+      break;
+    }
     const w = monotonicityWarning(criterionIndex, c, knownValues(c));
     if (w) warnings.push(w);
   }

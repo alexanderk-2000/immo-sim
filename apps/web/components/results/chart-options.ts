@@ -69,9 +69,21 @@ export function balanceOption(r: PathResult): EChartsOption {
     xAxis: yearAxis(years),
     yAxis: eurAxis(),
     series: [
-      line('Restschuld', r.years.map((y) => y.outstandingDebt), PALETTE[1]!),
-      line('Marktwert', r.years.map((y) => y.marketValue), PALETTE[0]!),
-      line('Nettovermögen', r.years.map((y) => y.netWorth), PALETTE[2]!),
+      line(
+        'Restschuld',
+        r.years.map((y) => y.outstandingDebt),
+        PALETTE[1]!,
+      ),
+      line(
+        'Marktwert',
+        r.years.map((y) => y.marketValue),
+        PALETTE[0]!,
+      ),
+      line(
+        'Nettovermögen',
+        r.years.map((y) => y.netWorth),
+        PALETTE[2]!,
+      ),
     ],
   });
 }
@@ -160,7 +172,13 @@ export function overlayOption(
     yAxis: eurAxis(),
     series: series.map((s) =>
       kind === 'line'
-        ? { name: s.name, type: 'line' as const, showSymbol: false, data: s.data, lineStyle: { width: 2 } }
+        ? {
+            name: s.name,
+            type: 'line' as const,
+            showSymbol: false,
+            data: s.data,
+            lineStyle: { width: 2 },
+          }
         : { name: s.name, type: 'bar' as const, data: s.data },
     ),
   });

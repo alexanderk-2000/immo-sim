@@ -45,7 +45,10 @@ export function relevantConfig(s: ScenarioInput, exitYear: number): ConfigNote[]
     notes.push({ label: 'Degressive AfA § 7 Abs. 5a EStG', meta: DEGRESSIVE_AFA_5A.meta });
   if (s.investor.depreciation.special7b)
     notes.push({ label: 'Sonder-AfA § 7b EStG', meta: SPECIAL_AFA_7B.meta });
-  notes.push({ label: 'Erhaltungsaufwand / Rücklage (BFH IX R 19/24)', meta: MAINTENANCE_TAX_RULES.meta });
+  notes.push({
+    label: 'Erhaltungsaufwand / Rücklage (BFH IX R 19/24)',
+    meta: MAINTENANCE_TAX_RULES.meta,
+  });
   notes.push({ label: 'Private Veräußerungsgeschäfte § 23 EStG', meta: PRIVATE_SALE_RULES.meta });
   for (const t of inRange(LOSS_CARRYFORWARD_PARAMS))
     notes.push({ label: 'Verlustvortrag § 10d EStG', meta: t.meta });

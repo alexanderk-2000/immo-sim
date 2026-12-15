@@ -17,15 +17,24 @@ const LABELS: Record<string, [string, ValueKind]> = {
   'property.units.*.id': ['Einheit: ID', 'text'],
   'property.units.*.label': ['Einheit: Bezeichnung', 'text'],
   'property.units.*.livingArea': ['Einheit: Wohnfläche (m²)', 'num'],
-  'property.units.*.lease.currentMonthlyColdRent': ['Einheit: aktuelle Nettokaltmiete (€/Monat)', 'eur'],
+  'property.units.*.lease.currentMonthlyColdRent': [
+    'Einheit: aktuelle Nettokaltmiete (€/Monat)',
+    'eur',
+  ],
   'property.units.*.lease.marketRentPerSqm': ['Einheit: Marktmiete (€/m²)', 'num'],
-  'property.units.*.lease.localComparativeRentPerSqm': ['Einheit: ortsübliche Vergleichsmiete (€/m²)', 'num'],
+  'property.units.*.lease.localComparativeRentPerSqm': [
+    'Einheit: ortsübliche Vergleichsmiete (€/m²)',
+    'num',
+  ],
   'property.units.*.lease.contract.type': ['Einheit: Mietvertragsart', 'text'],
   'property.units.*.lease.tenancyStart': ['Einheit: Mietbeginn', 'date'],
   'property.units.*.lease.lastIncreaseDate': ['Einheit: letzte Mieterhöhung', 'date'],
   'property.units.*.lease.cappingLimit': ['Einheit: Kappungsgrenze', 'pct'],
   'property.units.*.lease.rentControlArea': ['Einheit: Gebiet mit Mietpreisbremse', 'bool'],
-  'property.units.*.lease.turnoverProbability': ['Einheit: Mieterwechsel-Wahrscheinlichkeit p. a.', 'pct'],
+  'property.units.*.lease.turnoverProbability': [
+    'Einheit: Mieterwechsel-Wahrscheinlichkeit p. a.',
+    'pct',
+  ],
   'property.units.*.lease.vacancyMonthsOnTurnover': ['Einheit: Leerstandsmonate je Wechsel', 'num'],
   'property.units.*.lease.rentLossRate': ['Einheit: Mietausfallquote', 'pct'],
   'property.land.mode': ['Bodenwert: Methode', 'text'],
@@ -75,7 +84,10 @@ const LABELS: Record<string, [string, ValueKind]> = {
   'investor.churchTax.rate': ['Kirchensteuersatz', 'pct'],
   'investor.depreciation.method': ['AfA-Methode', 'text'],
   'investor.depreciation.special7b': ['Sonder-AfA § 7b EStG', 'bool'],
-  'investor.depreciation.remainingUsefulLifeReportYears': ['Restnutzungsdauer laut Gutachten (Jahre)', 'num'],
+  'investor.depreciation.remainingUsefulLifeReportYears': [
+    'Restnutzungsdauer laut Gutachten (Jahre)',
+    'num',
+  ],
   'exit.holdingPeriod': ['Haltedauer (Jahre)', 'num'],
   'exit.saleCostRate': ['Verkaufskosten', 'pct'],
   'exit.valuation.mode': ['Bewertung beim Verkauf: Modus', 'text'],
@@ -133,7 +145,8 @@ function walk(v: unknown, path: (string | number)[], out: FlatEntry[]): void {
   const label = idx.length ? `${base} [${idx.map((i) => i + 1).join('.')}]` : base;
   let value = v as string | number | boolean;
   if (typeof value === 'string') value = ENUM_DE[value] ?? value;
-  const kind = entry?.[1] ?? (typeof v === 'number' ? 'num' : typeof v === 'boolean' ? 'bool' : 'text');
+  const kind =
+    entry?.[1] ?? (typeof v === 'number' ? 'num' : typeof v === 'boolean' ? 'bool' : 'text');
   out.push({ path: path.join('.'), label, kind, value });
 }
 
