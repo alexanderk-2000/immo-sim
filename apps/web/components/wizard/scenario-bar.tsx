@@ -1,6 +1,7 @@
 'use client';
 
 import { useRef, useState } from 'react';
+import { EXAMPLES } from '@/lib/examples';
 import { MAX_SCENARIOS, useScenarios, type ImportIssue } from '@/lib/scenario-store';
 import { SmallButton } from '../form/fields';
 
@@ -87,6 +88,25 @@ export function ScenarioBar() {
           className="sr-only"
           onChange={(e) => void onFile(e.target.files?.[0])}
         />
+      </div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-xs font-medium text-slate-600">Beispiel laden (fiktiv):</span>
+        {EXAMPLES.map((ex) => (
+          <SmallButton
+            key={ex.id}
+            onClick={() => {
+              const { replaced } = store.loadExample(ex.scenario);
+              setImportIssues(null);
+              setNotice(
+                replaced
+                  ? `„${ex.title}“ geladen – aktives Szenario ersetzt (alle Plätze belegt).`
+                  : `„${ex.title}“ als neues Szenario geladen.`,
+              );
+            }}
+          >
+            {ex.title}
+          </SmallButton>
+        ))}
       </div>
       {notice ? (
         <p role="status" className="text-sm text-emerald-700">

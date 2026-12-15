@@ -14,6 +14,7 @@ import {
   detectMime,
 } from '@/lib/extraction/limits';
 import type { Extraction } from '@/lib/extraction/schema';
+import { SAMPLE_DOCS_ZIP } from '@/lib/examples';
 import { useScenarios } from '@/lib/scenario-store';
 import { ComponentsPanel, MissingPanel, RisksPanel, WegPanel } from './insights';
 import { ReviewTable } from './review-table';
@@ -214,6 +215,14 @@ export function Dataroom() {
           dort bis zu 24 Stunden gespeichert, danach automatisch gelöscht. Lade keine Unterlagen
           hoch, zu deren Weitergabe du nicht berechtigt bist (z. B. personenbezogene Mieterdaten
           ggf. vorher schwärzen).
+        </p>
+        <p className="mt-3 text-sm text-slate-600">
+          Zum Ausprobieren:{' '}
+          <a href={SAMPLE_DOCS_ZIP} download className="text-sky-700 underline">
+            Beispielunterlagen herunterladen
+          </a>{' '}
+          (fiktive Leipzig-ETW, ZIP – vor dem Hochladen entpacken; Szenario „Leipzig-ETW“ über die
+          Startseite laden).
         </p>
       </header>
 

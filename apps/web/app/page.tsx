@@ -1,7 +1,10 @@
 import Link from 'next/link';
 import { NAV_ITEMS } from '@/lib/nav-items';
+import { ExamplePicker } from '@/components/wizard/example-picker';
 
 const DESCRIPTIONS: Record<string, string> = {
+  '/datenraum': 'Exposé und Unterlagen hochladen – Claude schlägt Eingaben mit Quellenzitat vor.',
+  '/zwilling': 'Grundrisse und Fotos zu einem 3D-Modell mit Wohnfläche nach WoFlV verarbeiten.',
   '/eingabe':
     'Objekt, Mieten, Kauf, Finanzierung, Steuer und Exit erfassen – jeder Default sichtbar.',
   '/basisfall': 'Deterministische Jahr-für-Jahr-Rechnung mit Cashflow, Restschuld und Vermögen.',
@@ -34,6 +37,16 @@ export default function Home() {
           </li>
         ))}
       </ul>
+      <section aria-labelledby="beispiele" className="space-y-3">
+        <h2 id="beispiele" className="text-xl font-semibold">
+          Beispielobjekte zum Testen
+        </h2>
+        <p className="max-w-2xl text-sm text-slate-600">
+          Lade ein fiktives Beispielobjekt als neues Szenario und probiere Basisfall, Monte Carlo,
+          Spielmodus und Solver damit aus.
+        </p>
+        <ExamplePicker withLinks />
+      </section>
       <p className="text-sm text-slate-600">
         Welche Annahmen und Quellen stecken dahinter?{' '}
         <Link href="/annahmen" className="text-sky-700 underline">
