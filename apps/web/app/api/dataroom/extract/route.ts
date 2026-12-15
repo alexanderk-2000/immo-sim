@@ -19,8 +19,8 @@ import {
 } from '@/lib/extraction/server';
 
 export const runtime = 'nodejs';
-/** Long data rooms take minutes; Vercel Pro/Fluid allows up to 800 s. */
-export const maxDuration = 800;
+/** Long data rooms take minutes. Vercel Hobby caps functions at 300 s (Pro/Fluid: up to 800 s). */
+export const maxDuration = 300;
 
 type ContentBlock = Anthropic.Beta.BetaContentBlockParam;
 
