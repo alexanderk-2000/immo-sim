@@ -9,7 +9,11 @@ export function bankMarginOf(input: ScenarioInput): number {
 }
 
 /** Market index of a calendar year, clamped to the path. */
-export function marketAt(market: MarketYear[], startYear: number, calendarYear: number): MarketYear {
+export function marketAt(
+  market: MarketYear[],
+  startYear: number,
+  calendarYear: number,
+): MarketYear {
   const t = Math.min(Math.max(calendarYear - startYear, 0), market.length - 1);
   return market[t]!;
 }
@@ -22,7 +26,10 @@ export function offeredRate(
   term: LoanTerm,
 ): number {
   const m = marketAt(market, input.simulation.startYear, calendarYear);
-  return Math.max(0, m.interestRate + bankMarginOf(input) + GAME_ASSUMPTIONS.value.termPremium[term]);
+  return Math.max(
+    0,
+    m.interestRate + bankMarginOf(input) + GAME_ASSUMPTIONS.value.termPremium[term],
+  );
 }
 
 /** Rate of the scenario's own follow-up rule (what happens without a decision). */

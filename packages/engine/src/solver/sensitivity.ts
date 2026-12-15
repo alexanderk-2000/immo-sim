@@ -77,7 +77,9 @@ export function shiftScenario(input: ScenarioInput, shift: ScenarioShift): Scena
   if (dx !== 0) {
     const v = next.exit.valuation;
     const T =
-      next.exit.holdingPeriod === 'optimal' ? next.simulation.horizonYears : next.exit.holdingPeriod;
+      next.exit.holdingPeriod === 'optimal'
+        ? next.simulation.horizonYears
+        : next.exit.holdingPeriod;
     next = {
       ...next,
       exit: {
@@ -192,13 +194,13 @@ export function sensitivityTable(
   const ce = exitMultiple.indexOf(0);
   const cr = rates.indexOf(0);
   const cg = rentGrowth.indexOf(0);
-  const centre =
-    ce >= 0 && cr >= 0 && cg >= 0 ? solveCell(ce, cr, cg, null) : null;
+  const centre = ce >= 0 && cr >= 0 && cg >= 0 ? solveCell(ce, cr, cg, null) : null;
 
   const cells: SensitivityCell[][][] = exitMultiple.map((_, e) =>
     rates.map((_r, r) =>
       rentGrowth.map((_g, g) => {
-        const res = centre && e === ce && r === cr && g === cg ? centre : solveCell(e, r, g, centre);
+        const res =
+          centre && e === ce && r === cr && g === cg ? centre : solveCell(e, r, g, centre);
         return {
           rate: rates[r]!,
           rentGrowth: rentGrowth[g]!,

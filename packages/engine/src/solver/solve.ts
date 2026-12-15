@@ -178,7 +178,9 @@ export function solveMaxPrice(
   let iterations = 0;
   const order = criteria.map((_, i) => i);
   if (opts.overallOnly) {
-    order.sort((a, b) => Number(!isDeterministic(criteria[a]!)) - Number(!isDeterministic(criteria[b]!)));
+    order.sort(
+      (a, b) => Number(!isDeterministic(criteria[a]!)) - Number(!isDeterministic(criteria[b]!)),
+    );
   }
   let runningMin: number | null = null;
   for (criterionIndex of order) {
@@ -274,7 +276,7 @@ export function solveMaxPrice(
 }
 
 /** Overall maximum price: minimum over the criteria. */
-export function aggregate(results: { maxPrice: MaxPrice }[]): {
+export function aggregate(results: { maxPrice: MaxPrice; lowerBoundOnly?: boolean }[]): {
   maxPrice: MaxPrice;
   bindingIndex: number | null;
 } {
@@ -284,12 +286,15 @@ export function aggregate(results: { maxPrice: MaxPrice }[]): {
   for (let i = 0; i < results.length; i++) {
     const m = results[i]!.maxPrice;
     if (m === null) return { maxPrice: null, bindingIndex: i };
-    if (m !== 'unbounded' && (best === null || m < best)) {
+    // Lower bounds (overallOnly) are ≥ the price of a solved criterion and never bind.
+    if (m !== 'unbounded' && !results[i]!.lowerBoundOnly && (best === null || m < best)) {
       best = m;
       bindingIndex = i;
     }
   }
-  return best === null ? { maxPrice: 'unbounded', bindingIndex: null } : { maxPrice: best, bindingIndex };
+  return best === null
+    ? { maxPrice: 'unbounded', bindingIndex: null }
+    : { maxPrice: best, bindingIndex };
 }
 
 /**

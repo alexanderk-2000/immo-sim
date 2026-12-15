@@ -23,6 +23,10 @@ export interface MonteCarloOptions {
   pathRange?: [start: number, end: number];
   /** Keep the full YearStates per path (memory-heavy; default false). */
   keepYearStates?: boolean;
+  /** Called every `progressEvery` paths and at the end with (paths done, paths in this run). */
+  onProgress?: (done: number, total: number) => void;
+  /** Default 250. */
+  progressEvery?: number;
 }
 
 /** Names of the per-path drivers in `MonteCarloResult.inputs` (for the Spearman ranking). */
@@ -137,6 +141,7 @@ export function runMonteCarlo(input: ScenarioInput, opts: MonteCarloOptions = {}
   const n = end - start;
   const out = allocate(n, H, start, startYear);
   const states: YearState[][] | undefined = opts.keepYearStates ? [] : undefined;
+  const every = Math.max(1, Math.floor(opts.progressEvery ?? 250));
 
   for (let k = 0; k < n; k++) {
     const p = start + k;
@@ -208,6 +213,7 @@ export function runMonteCarlo(input: ScenarioInput, opts: MonteCarloOptions = {}
     out.inputs.capexTotal[k] = capex;
     out.inputs.etfReturn[k] = etf / ex;
     if (states) states.push(ys);
+    if (opts.onProgress && ((k + 1) % every === 0 || k + 1 === n)) opts.onProgress(k + 1, n);
   }
   if (states) out.yearStates = states;
   return out;

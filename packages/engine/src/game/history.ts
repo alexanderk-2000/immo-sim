@@ -73,7 +73,11 @@ export function historicalMarket(
     );
     const tail = marketYearsFromPaths(cont, 0, startYear + replayYears);
     for (const y of tail) {
-      out.push({ ...y, cpiIndex: y.cpiIndex * last.cpiIndex, rentIndex: y.rentIndex * last.rentIndex });
+      out.push({
+        ...y,
+        cpiIndex: y.cpiIndex * last.cpiIndex,
+        rentIndex: y.rentIndex * last.rentIndex,
+      });
     }
   }
   return out;

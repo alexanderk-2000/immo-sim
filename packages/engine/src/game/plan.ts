@@ -28,9 +28,7 @@ export interface BaseContext {
 
 /** Choice for a due component: renew now, defer by 1–3 years, or renew plus energetic modernization (§ 559 BGB). */
 export type ComponentMode =
-  | { mode: 'renew' }
-  | { mode: 'defer'; years: number }
-  | { mode: 'modernize' };
+  { mode: 'renew' } | { mode: 'defer'; years: number } | { mode: 'modernize' };
 
 /**
  * Neutral, decision-source-independent plan (from the game's decision log or from rules). Keys: calendar years.
@@ -181,7 +179,11 @@ export function componentSchedule(
     for (let y = firstYear; y <= endYear; y += lifetime) {
       if (y < startYear) continue;
       const cost =
-        c.renewalCostPerSqm * input.property.livingArea * c.costShare * costIdx[y - startYear]! * factor;
+        c.renewalCostPerSqm *
+        input.property.livingArea *
+        c.costShare *
+        costIdx[y - startYear]! *
+        factor;
       if (cost > 0) {
         out.push({
           index,
@@ -317,8 +319,9 @@ export function compilePlan(
   const yearly = opts.forceYearlyRefix === true || needsYearlyRefix(input, schedule);
   let simInput = input;
   if (yearly) {
-    const { followUpRepaymentRate: _drop, ...financing } = input.financing;
-    simInput = { ...input, financing: { ...financing, followUpFixedRatePeriodYears: 1 } };
+    const financing = { ...input.financing, followUpFixedRatePeriodYears: 1 };
+    delete financing.followUpRepaymentRate;
+    simInput = { ...input, financing };
   }
 
   const comp = componentOverrides(input, base, plan, market, seedInfo);

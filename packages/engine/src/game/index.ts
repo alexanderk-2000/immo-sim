@@ -1,2 +1,9 @@
-// Öffentliche API des Moduls; wird von der jeweiligen Phase befüllt.
-export {};
+// Phase 3 – Spielmodus & Entscheidungen.
+export * from './assumptions';
+export * from './rates';
+export * from './plan';
+export * from './history';
+export * from './game';
+export * from './rules';
+export * from '../config/history/germany';
+export * from '../config/history/scenarios';

@@ -83,7 +83,13 @@ export function bisectMax(margin: (x: number) => number, opts: BisectOptions): B
     let x = (lo + hi) / 2;
     const a = flo * wLo;
     const b = fhi * wHi;
-    if (interpolate && width <= widthTwoStepsAgo / 2 && Number.isFinite(a) && Number.isFinite(b) && a > b) {
+    if (
+      interpolate &&
+      width <= widthTwoStepsAgo / 2 &&
+      Number.isFinite(a) &&
+      Number.isFinite(b) &&
+      a > b
+    ) {
       x = lo + (a / (a - b)) * width;
       const guard = Math.min(tol / 2, width / 2);
       x = Math.min(hi - guard, Math.max(lo + guard, x));

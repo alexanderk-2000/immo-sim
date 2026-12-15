@@ -12,7 +12,8 @@ export interface HistoricalScenario {
 }
 
 const scenarioMeta: ConfigMeta = {
-  source: 'Zusammenstellung aus HISTORY_GERMANY (Bundesbank, Destatis, Mietpreis-/Preisindizes; gerundet)',
+  source:
+    'Zusammenstellung aus HISTORY_GERMANY (Bundesbank, Destatis, Mietpreis-/Preisindizes; gerundet)',
   retrievedAt: '2026-12-15',
   validFrom: '2010',
   validTo: '2025',

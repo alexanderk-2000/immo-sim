@@ -79,7 +79,8 @@ export const HISTORY_GERMANY = {
       2025: 0.022,
     },
     meta: {
-      source: 'Destatis, Verbraucherpreisindex für Deutschland (Tabelle 61111-0001), Jahresdurchschnitt',
+      source:
+        'Destatis, Verbraucherpreisindex für Deutschland (Tabelle 61111-0001), Jahresdurchschnitt',
       retrievedAt: '2026-12-15',
       validFrom: '2010',
       validTo: '2025',

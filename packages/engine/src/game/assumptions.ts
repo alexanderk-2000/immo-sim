@@ -14,7 +14,12 @@ export interface GameAssumptions {
   /** A variable loan asks for a new decision every year. */
   variableReviewYears: number;
   /** "Schnell vermieten": allowed discount range on the permitted rent and vacancy as share of the path's vacancy. */
-  quickRelet: { minDiscount: number; maxDiscount: number; defaultDiscount: number; vacancyFactor: number };
+  quickRelet: {
+    minDiscount: number;
+    maxDiscount: number;
+    defaultDiscount: number;
+    vacancyFactor: number;
+  };
   /** Deferring a due component: probability per deferred year that consequential damage occurs. */
   deferral: {
     maxYears: number;
