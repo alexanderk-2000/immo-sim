@@ -17,6 +17,7 @@ export * from './config/rent-history';
 export * from './config/finance/loan';
 export * from './config/defaults/market';
 export * from './config/defaults/component-lifetimes';
+export * from './config/defaults/component-condition';
 export * from './config/defaults/tax-simplifications';
 export { berlinEtw2Zi } from './fixtures/berlin-etw-2zi';
 

@@ -37,11 +37,15 @@ export interface MonteCarloSummary {
   /** Per simulation year: P(DSCR < 1) among paths with debt service that have not exited yet. */
   pDscrBelow1: number[];
   pPropertyBeatsEtf: number;
-  /** One-at-a-time sensitivity of the deterministic terminal wealth (property), see `tornadoAnalysis`. */
+  /** One-at-a-time sensitivity of the deterministic terminal-wealth advantage (property − ETF), see `tornadoAnalysis`. */
   tornado: TornadoItem[];
-  /** Spearman ρ of the per-path drivers vs. terminal wealth (property). */
+  /**
+   * Spearman ρ of the per-path drivers vs. the terminal-wealth advantage (property − ETF). The advantage is used
+   * instead of the property's terminal wealth because in the VOFI comparison all running cash flows are mirrored by
+   * the ETF investor, so e.g. maintenance or vacancy only show up in the difference.
+   */
   spearman: CorrelationRankItem[];
-  /** Global path indices whose terminal wealth (property) is closest to P10 / P50 / P90. */
+  /** Global path indices whose terminal-wealth advantage (property − ETF) is closest to its P10 / P50 / P90. */
   pathAtP10: number;
   pathAtP50: number;
   pathAtP90: number;
@@ -60,14 +64,20 @@ export interface TornadoOptions {
   maintenanceChange?: number;
 }
 
+function advantageOf(input: ScenarioInput): number {
+  const s = simulateDeterministicDetailed(input).summary;
+  return s.terminalWealthProperty - s.terminalWealthEtf;
+}
+
 function variant(input: ScenarioInput, mutate: (s: ScenarioInput) => void): number {
   const s = structuredClone(input);
   mutate(s);
-  return simulateDeterministicDetailed(s).summary.terminalWealthProperty;
+  return advantageOf(s);
 }
 
 /**
- * One-at-a-time sensitivity of the deterministic base case (terminal wealth of the property investor):
+ * One-at-a-time sensitivity of the deterministic base case: terminal-wealth advantage of the property over the ETF
+ * (VOFI, property − ETF, EUR at the exit year):
  * - Zins: every tranche rate, the fixed follow-up rate and the model rate (initial and long-run mean) ± shift;
  * - Mietwachstum: real spread of the market rent ± shift (all years);
  * - Exit-Multiple: 'multiple' valuation × (1 ± c); 'growth' valuation: appreciation adjusted so that the price at the
@@ -82,7 +92,7 @@ export function tornadoAnalysis(input: ScenarioInput, o: TornadoOptions = {}): T
   const dx = o.exitPriceChange ?? 0.1;
   const dp = o.purchasePriceChange ?? 0.05;
   const dm = o.maintenanceChange ?? 0.25;
-  const base = simulateDeterministicDetailed(input).summary.terminalWealthProperty;
+  const base = advantageOf(input);
   const both = (label: string, f: (s: ScenarioInput, sign: -1 | 1) => void) => ({
     label,
     low: variant(input, (s) => f(s, -1)),
@@ -152,7 +162,7 @@ export function summarizeMonteCarlo(
   }
   const common = Number.isFinite(lo) ? { min: lo, max: hi, bins: 40 } : {};
   const at = (q: number) => {
-    const i = pathAtQuantile(r.terminalWealthProperty, q);
+    const i = pathAtQuantile(advantage, q);
     return i < 0 ? -1 : r.pathOffset + i;
   };
   return {
@@ -182,7 +192,7 @@ export function summarizeMonteCarlo(
     pDscrBelow1: probPerYear(r.dscr, paths, years, (v) => v < 1),
     pPropertyBeatsEtf: probability(advantage, (v) => v > 0),
     tornado: opts.tornado ?? tornadoAnalysis(input),
-    spearman: correlationRanking(r.inputs, r.terminalWealthProperty),
+    spearman: correlationRanking(r.inputs, advantage),
     pathAtP10: at(0.1),
     pathAtP50: at(0.5),
     pathAtP90: at(0.9),

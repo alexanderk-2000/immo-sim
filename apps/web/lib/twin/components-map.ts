@@ -1,3 +1,8 @@
+import {
+  COMPONENT_LIFETIMES,
+  CONDITION_REMAINING_SHARE as ENGINE_CONDITION_SHARE,
+  DEFAULT_RENEWAL_COST_PER_SQM as ENGINE_DEFAULT_COSTS,
+} from '@immo-sim/engine';
 import type { ComponentAssessment, Condition, TwinComponentType } from './model';
 
 /**
@@ -8,7 +13,7 @@ import type { ComponentAssessment, Condition, TwinComponentType } from './model'
  * 1. Typische technische Lebensdauer je Bauteil wie `COMPONENT_LIFETIMES` in
  *    packages/engine/src/config/defaults/component-lifetimes.ts (Dach 40, Heizung 20, Fenster 30,
  *    Fassade 40, Leitungen 50, Bäder 25 Jahre; Orientierung Paritätische Lebensdauertabelle /
- *    BTE-Lebensdauertabelle). Hier gespiegelt, weil die Engine die Tabelle nicht exportiert.
+ *    BTE-Lebensdauertabelle). Bänder und Kosten-Defaults: packages/engine/src/config/defaults/component-condition.ts.
  * 2. Zustand → Anteil der Restnutzungsdauer an der Lebensdauer (Band, Standardwert):
  *    - gut:      50–100 %, Standard 65 %
  *    - mittel:   20–50 %,  Standard 35 %
@@ -22,33 +27,16 @@ import type { ComponentAssessment, Condition, TwinComponentType } from './model'
  *    Orientierungswerte, status: uncertain) mit Kostenanteil 1.
  * Ein Foto zeigt nur Oberflächen: Leitungen, Dach und Heizung sind selten sicher beurteilbar.
  */
-export const TYPICAL_LIFETIME_YEARS: Record<TwinComponentType, number> = {
-  roof: 40,
-  heating: 20,
-  windows: 30,
-  facade: 40,
-  pipes: 50,
-  bathrooms: 25,
-};
+export const TYPICAL_LIFETIME_YEARS: Record<TwinComponentType, number> = COMPONENT_LIFETIMES.value;
 
 export const CONDITION_REMAINING_SHARE: Record<
   Condition,
   { min: number; max: number; default: number }
-> = {
-  gut: { min: 0.5, max: 1, default: 0.65 },
-  mittel: { min: 0.2, max: 0.5, default: 0.35 },
-  schlecht: { min: 0, max: 0.2, default: 0.1 },
-};
+> = ENGINE_CONDITION_SHARE.value;
 
 /** Fallback renewal costs (€/m² Wohnfläche) when the scenario has no such component. Uncertain. */
-export const DEFAULT_RENEWAL_COST_PER_SQM: Record<TwinComponentType, number> = {
-  roof: 180,
-  heating: 120,
-  windows: 90,
-  facade: 150,
-  pipes: 110,
-  bathrooms: 250,
-};
+export const DEFAULT_RENEWAL_COST_PER_SQM: Record<TwinComponentType, number> =
+  ENGINE_DEFAULT_COSTS.value;
 
 export interface MappedComponent {
   type: TwinComponentType;

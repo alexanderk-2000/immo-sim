@@ -460,12 +460,16 @@ export function simulatePath(
   const acq = st.acq;
   const units = input.property.units;
   const nUnits = units.length;
+  // Without the full exit matrix and with a fixed holding period, nothing after the planned exit is needed
+  // (all modules run forward in time; decisions can only sell earlier), so the per-year work stops there.
+  const full = ctx.fullExitMatrix !== false || input.exit.holdingPeriod === 'optimal';
+  const Hs = full ? H : Math.min(H, input.exit.holdingPeriod as number);
 
   // ---- rents ----
-  const idx = rentIndexPaths(market, H);
+  const idx = rentIndexPaths(market, Hs);
   const unitRents: LeaseYear[][] = units.map((unit) => {
     const lm: LeaseMarketYear[] = [];
-    for (let t = 0; t < H; t++) {
+    for (let t = 0; t < Hs; t++) {
       lm.push({
         calendarYear: startYear + t,
         marketRentPerSqm: unit.lease.marketRentPerSqm * idx.market[t]!,
@@ -510,7 +514,7 @@ export function simulatePath(
   }
   const capex = classifyCapex(events, {
     startYear,
-    years: H,
+    years: Hs,
     handoverDate,
     buildingAcquisitionCost: acq.buildingBasis,
   });
@@ -538,7 +542,7 @@ export function simulatePath(
         input,
         acq,
         capex.map((c) => ({ calendarYear: c.calendarYear, amount: c.capitalized })),
-        H,
+        Hs,
       )
     : st.depreciationNoAdditions;
 
@@ -550,7 +554,7 @@ export function simulatePath(
   const rentLossY = new Float64Array(H);
   const annualRentY = new Float64Array(H);
   const marketValueY = new Float64Array(H);
-  for (let t = 0; t < H; t++) {
+  for (let t = 0; t < Hs; t++) {
     let gross = 0;
     let vacancy = 0;
     let rentLoss = 0;
@@ -601,7 +605,7 @@ export function simulatePath(
   };
   const loanOpts = {
     startYear,
-    years: H,
+    years: Hs,
     handoverDate,
     followUpRate,
     ...(decisions.specialRepayment ? { specialRepayment: decisions.specialRepayment } : {}),
@@ -627,7 +631,7 @@ export function simulatePath(
         ? { followUpRepaymentRate: input.financing.followUpRepaymentRate }
         : {}),
     };
-    for (let t = 0; t < H - 1; t++) {
+    for (let t = 0; t < Hs - 1; t++) {
       const cy = startYear + t;
       if (st.ownedShare[t]! <= 0) continue;
       const debt = baseLoan[t]!.closingBalance + extraClosing[t]!;
@@ -652,7 +656,7 @@ export function simulatePath(
       };
       const sched = amortizeTranche(tranche, trancheOpts);
       extra.push(sched);
-      for (let k = 0; k < H; k++) {
+      for (let k = 0; k < Hs; k++) {
         extraClosing[k]! += sched[k]!.closingBalance;
         cashOutInterest[k]! += sched[k]!.interest;
       }
@@ -660,7 +664,7 @@ export function simulatePath(
       cashOuts.push({ calendarYear: cy + 1, principal: amount });
     }
     if (extra.length > 0) {
-      loan = baseLoan.map((b, k) => {
+      loan = baseLoan.slice(0, Hs).map((b, k) => {
         const y = { ...b };
         for (const sched of extra) {
           const e = sched[k]!;
@@ -683,7 +687,7 @@ export function simulatePath(
   let reserve = ctx.initialWegReserveBalance ?? 0;
   let depCum = 0;
   let capCum = 0;
-  for (let t = 0; t < H; t++) {
+  for (let t = 0; t < Hs; t++) {
     const cy = startYear + t;
     const gross = grossY[t]!;
     const vacancy = vacancyY[t]!;
@@ -765,7 +769,7 @@ export function simulatePath(
 
   const cfBefore: number[] = [];
   const cfAfter: number[] = [];
-  for (let t = 0; t < H; t++) {
+  for (let t = 0; t < Hs; t++) {
     const h = hold[t]!;
     const before =
       h.effectiveRent -
@@ -792,7 +796,7 @@ export function simulatePath(
     // Over-financing (equity0 < 0): B cannot match A's cash at t = 0; it is reported via etfShortfall.
     initialInvestment: Math.max(0, equity0),
     flows: cfAfter.map((cf) => -cf),
-    returns: returns.length === H ? returns : returns.slice(0, H),
+    returns: returns.length === Hs ? returns : returns.slice(0, Hs),
     ter: bm.ter,
     partialExemption: st.partialExemption,
     saverAllowance: st.saverAllowance,
@@ -842,7 +846,6 @@ export function simulatePath(
   };
   const flows: number[] = [-equity0, ...cfAfter];
 
-  const full = ctx.fullExitMatrix !== false || input.exit.holdingPeriod === 'optimal';
   const exitMatrix: ExitMatrixEntry[] = [];
   let bestExitYear: number | null = null;
   if (full) {
@@ -889,7 +892,7 @@ export function simulatePath(
     const ds = dscr(noi, h.interest + h.scheduledRepayment);
     if (ds !== null) dscrMin = dscrMin === null ? ds : Math.min(dscrMin, ds);
     const isExit = t === exitYear - 1;
-    years.push({
+    const ys: YearState = {
       year: t + 1,
       calendarYear: h.calendarYear,
       grossPotentialRent: h.gross,
@@ -916,7 +919,6 @@ export function simulatePath(
       taxEffect: neg(tax.effect),
       lossCarryforward: tax.lossCarryforward,
       saleTax: isExit ? neg(exitRow.saleTax) : 0,
-      ...(isExit ? { netSaleProceedsAfterTax: exitRow.netSaleProceedsAfterTax } : {}),
       cashFlowBeforeTax: cfBefore[t]!,
       cashFlowAfterTax: cfAfter[t]!,
       cumulativeLiquidity: cum,
@@ -925,7 +927,10 @@ export function simulatePath(
       netWorth: h.marketValue - h.closingDebt,
       dscr: ds,
       ltv: ltv(h.closingDebt, h.marketValue),
-    });
+    };
+    // Assigned afterwards: an object spread here is markedly slower in V8 (hot loop in Monte Carlo).
+    if (isExit) ys.netSaleProceedsAfterTax = exitRow.netSaleProceedsAfterTax;
+    years.push(ys);
   }
 
   const finalFlows = flows.slice(0, exitYear + 1);
@@ -941,7 +946,7 @@ export function simulatePath(
     summary: {
       equity0,
       exitYear,
-      irrAfterTax: withIrr ? exitRow.irr : irr(finalFlows),
+      irrAfterTax: withIrr ? exitRow.irr : fastIrr(finalFlows),
       equityMultiple: withIrr ? exitRow.equityMultiple : equityMultiple(finalFlows),
       cashOnCashYear1: cashOnCash(cfBefore[0]!, equity0),
       breakEvenYear: full ? breakEvenYear(wealthIfSold) : null,
@@ -959,6 +964,58 @@ export function simulatePath(
     etf: etf.years.slice(0, exitYear),
     cashOuts,
   };
+}
+
+/**
+ * IRR for conventional flows (exactly one sign change: the NPV has a unique root, so the result equals `irr`'s up to
+ * the solver tolerance) via safeguarded Newton on [−0.99, 10]; other flows fall back to `irr` (grid scan).
+ */
+export function fastIrr(cashflows: number[]): number | null {
+  let changes = 0;
+  let prev = 0;
+  for (const c of cashflows) {
+    if (!Number.isFinite(c)) return null;
+    if (c !== 0) {
+      if (prev !== 0 && Math.sign(c) !== prev) changes++;
+      prev = Math.sign(c);
+    }
+  }
+  if (changes !== 1) return irr(cashflows);
+  let lo = -0.99;
+  let hi = 10;
+  let fLo = npvAt(lo, cashflows);
+  const fHi = npvAt(hi, cashflows);
+  if (fLo === 0) return lo;
+  if (fHi === 0 || Math.sign(fLo) === Math.sign(fHi)) return irr(cashflows);
+  const tol = 1e-12 * (1 + Math.abs(cashflows[0]!));
+  let x = 0.05;
+  for (let i = 0; i < 200; i++) {
+    let f = 0;
+    let d = 0;
+    const v = 1 / (1 + x);
+    for (let t = cashflows.length - 1; t >= 0; t--) {
+      d = d * v + f;
+      f = f * v + cashflows[t]!;
+    }
+    // f = NPV(x); d·v = Σ t·c_t·v^t, so NPV'(x) = −d·v².
+    if (Math.abs(f) < tol || hi - lo < 1e-14) return x;
+    if (Math.sign(f) === Math.sign(fLo)) {
+      lo = x;
+      fLo = f;
+    } else {
+      hi = x;
+    }
+    const newton = x + f / (d * v * v);
+    x = Number.isFinite(newton) && newton > lo && newton < hi ? newton : (lo + hi) / 2;
+  }
+  return x;
+}
+
+function npvAt(rate: number, cashflows: number[]): number {
+  const v = 1 / (1 + rate);
+  let acc = 0;
+  for (let i = cashflows.length - 1; i >= 0; i--) acc = acc * v + cashflows[i]!;
+  return acc;
 }
 
 /**
