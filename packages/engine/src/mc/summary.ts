@@ -104,7 +104,8 @@ export function tornadoAnalysis(input: ScenarioInput, o: TornadoOptions = {}): T
       : input.exit.holdingPeriod;
   return tornado(base, [
     both(`Zins ±${di * 100} pp`, (s, k) => {
-      for (const tr of s.financing.tranches) tr.interestRate = Math.max(0, tr.interestRate + k * di);
+      for (const tr of s.financing.tranches)
+        tr.interestRate = Math.max(0, tr.interestRate + k * di);
       if (s.financing.followUp.mode === 'fixed')
         s.financing.followUp.interestRate = Math.max(0, s.financing.followUp.interestRate + k * di);
       const ir = s.simulation.processes.interestRate;

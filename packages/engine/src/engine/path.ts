@@ -3,7 +3,12 @@ import { classifyCapex, type CapexTaxYear } from '../capex/classify';
 import { componentRenewals, type CapexEvent } from '../capex/components';
 import { CAPITAL_INCOME_TAX, VORABPAUSCHALE_BASE_RATES } from '../config/tax/capital-income';
 import { CHURCH_TAX_RATES } from '../config/tax/surcharges';
-import { amortizeFinancing, amortizeTranche, type LoanOptions, type LoanYear } from '../finance/loan';
+import {
+  amortizeFinancing,
+  amortizeTranche,
+  type LoanOptions,
+  type LoanYear,
+} from '../finance/loan';
 import type { MarketPaths } from '../market/paths';
 import { equityMultiple, irr } from '../metrics/irr';
 import { breakEvenYear, cashOnCash, dscr, ltv } from '../metrics/ratios';
@@ -369,7 +374,8 @@ export function precomputePathStatic(input: ScenarioInput): PathStatic {
   const handoverYear = Number(handoverDate.slice(0, 4));
   const acq = computeAcquisitionCosts(input);
   const ownedShare = new Float64Array(H);
-  for (let t = 0; t < H; t++) ownedShare[t] = monthsFromDateInYear(handoverDate, startYear + t) / 12;
+  for (let t = 0; t < H; t++)
+    ownedShare[t] = monthsFromDateInYear(handoverDate, startYear + t) / 12;
   const oc = input.operatingCosts;
   const immediateCash =
     handoverYear >= startYear && handoverYear < startYear + H
@@ -614,7 +620,9 @@ export function simulatePath(
     st.loanFixed !== null &&
     decisions.followUpRate === undefined &&
     decisions.specialRepayment === undefined;
-  const baseLoan = loanIsStatic ? st.loanFixed! : amortizeFinancing(input.financing, loanOpts).total;
+  const baseLoan = loanIsStatic
+    ? st.loanFixed!
+    : amortizeFinancing(input.financing, loanOpts).total;
   let loan: LoanYear[] = baseLoan;
 
   // ---- cash-out refinancing (new tranches disbursed on 1 January of the following year) ----

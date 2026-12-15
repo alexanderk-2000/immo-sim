@@ -91,7 +91,12 @@ function refixYears(input: ScenarioInput): Set<number> {
   return out;
 }
 
-function allocate(paths: number, years: number, offset: number, startYear: number): MonteCarloResult {
+function allocate(
+  paths: number,
+  years: number,
+  offset: number,
+  startYear: number,
+): MonteCarloResult {
   const n = paths * years;
   const f = () => new Float64Array(n).fill(Number.NaN);
   const inputs = {} as Record<McDriver, Float64Array>;
@@ -122,13 +127,23 @@ function allocate(paths: number, years: number, offset: number, startYear: numbe
  * the total number of paths, of sharding (`pathRange`) and of the decisions taken on other paths.
  * Pure: same input and options → same result.
  */
-export function runMonteCarlo(input: ScenarioInput, opts: MonteCarloOptions = {}): MonteCarloResult {
+export function runMonteCarlo(
+  input: ScenarioInput,
+  opts: MonteCarloOptions = {},
+): MonteCarloResult {
   const sim = input.simulation;
   const total = opts.paths ?? sim.paths;
-  if (!Number.isInteger(total) || total < 1) throw new RangeError('paths must be a positive integer');
+  if (!Number.isInteger(total) || total < 1)
+    throw new RangeError('paths must be a positive integer');
   const seed = opts.seed ?? sim.seed;
   const [start, end] = opts.pathRange ?? [0, total];
-  if (!Number.isInteger(start) || !Number.isInteger(end) || start < 0 || end > total || start >= end)
+  if (
+    !Number.isInteger(start) ||
+    !Number.isInteger(end) ||
+    start < 0 ||
+    end > total ||
+    start >= end
+  )
     throw new RangeError(`invalid pathRange [${start}, ${end}) for ${total} paths`);
   const H = sim.horizonYears;
   const startYear = sim.startYear;
@@ -202,7 +217,8 @@ export function runMonteCarlo(input: ScenarioInput, opts: MonteCarloOptions = {}
     }
     let turnovers = 0;
     for (const evs of Object.values(ev.leaseEvents))
-      for (let t = 0; t < ex; t++) if (evs[t]!.turnover && startYear + t >= handoverYear) turnovers++;
+      for (let t = 0; t < ex; t++)
+        if (evs[t]!.turnover && startYear + t >= handoverYear) turnovers++;
     let capex = 0;
     for (const y of ys) capex -= (y.capexCashOut ?? 0) + (y.specialLevies ?? 0);
     out.inputs.interestAtRefix[k] = nRefix > 0 ? rRefix / nRefix : rAll / ex;

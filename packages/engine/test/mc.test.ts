@@ -135,7 +135,7 @@ describe('drawPathEvents', () => {
 
   it('lognormal return parameters reproduce mean and volatility', () => {
     const { m, s } = lognormalReturnParams(0.06, 0.2);
-    expect(Math.exp(m + s * s / 2) - 1).toBeCloseTo(0.06, 12);
+    expect(Math.exp(m + (s * s) / 2) - 1).toBeCloseTo(0.06, 12);
     const v = (Math.exp(s * s) - 1) * Math.exp(2 * m + s * s);
     expect(Math.sqrt(v)).toBeCloseTo(0.2, 12);
     expect(lognormalReturnParams(0.05, 0)).toEqual({ m: Math.log(1.05), s: 0 });

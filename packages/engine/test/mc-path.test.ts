@@ -87,7 +87,12 @@ describe('Decisions.cashOutRefinance', () => {
   const plain = simulatePath(base, m);
   const ask = (cy: number) =>
     cy === 2031
-      ? { targetLtv: 0.8, interestRate: 0.045, fixedRatePeriodYears: 10, initialRepaymentRate: 0.02 }
+      ? {
+          targetLtv: 0.8,
+          interestRate: 0.045,
+          fixedRatePeriodYears: 10,
+          initialRepaymentRate: 0.02,
+        }
       : null;
 
   it('null everywhere changes nothing', () => {
@@ -149,7 +154,12 @@ describe('Decisions.cashOutRefinance', () => {
         // Debt stays above 10 % of the value until the mid-2040s.
         cashOutRefinance: (cy) =>
           cy < 2045
-            ? { targetLtv: 0.1, interestRate: 0.04, fixedRatePeriodYears: 10, initialRepaymentRate: 0.02 }
+            ? {
+                targetLtv: 0.1,
+                interestRate: 0.04,
+                fixedRatePeriodYears: 10,
+                initialRepaymentRate: 0.02,
+              }
             : null,
       },
     });
