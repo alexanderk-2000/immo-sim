@@ -329,7 +329,9 @@ export interface BoundingBox {
   center: Point;
 }
 
-export function boundingBox(model: Pick<FloorPlanModel, 'rooms' | 'walls' | 'levels'>): BoundingBox {
+export function boundingBox(
+  model: Pick<FloorPlanModel, 'rooms' | 'walls' | 'levels'>,
+): BoundingBox {
   const pts: Point[] = [
     ...model.rooms.flatMap((r) => r.polygon),
     ...model.walls.flatMap((w) => [w.from, w.to]),
@@ -377,14 +379,20 @@ export function postProcessModel(model: FloorPlanModel): FloorPlanModel {
       return r.area >= 0.1;
     });
   for (const r of rooms) {
-    if (r.annotatedArea && Math.abs(r.area - r.annotatedArea) / r.annotatedArea > AREA_DISCREPANCY_THRESHOLD) {
+    if (
+      r.annotatedArea &&
+      Math.abs(r.area - r.annotatedArea) / r.annotatedArea > AREA_DISCREPANCY_THRESHOLD
+    ) {
       const msg = `Raum „${r.name}“: berechnete Fläche ${fmt(r.area)} m² weicht von der Planangabe ${fmt(r.annotatedArea)} m² ab.`;
       if (!warnings.includes(msg)) warnings.push(msg);
     }
   }
 
   const snap = snapWalls(
-    model.walls.map((w) => ({ ...w, levelId: levelIds.has(w.levelId) ? w.levelId : fallbackLevel })),
+    model.walls.map((w) => ({
+      ...w,
+      levelId: levelIds.has(w.levelId) ? w.levelId : fallbackLevel,
+    })),
   );
   const levelHeight = new Map(model.levels.map((l) => [l.id, l.height]));
   const ov = validateOpenings(

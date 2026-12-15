@@ -108,7 +108,12 @@ export default function TwinViewer({
             showLabel={showLabels}
           />
         ))}
-        <Walls model={model} toWorld={toWorld} cutHeight={cutHeight} levelElevation={levelElevation} />
+        <Walls
+          model={model}
+          toWorld={toWorld}
+          cutHeight={cutHeight}
+          levelElevation={levelElevation}
+        />
         <Railings model={model} toWorld={toWorld} levelElevation={levelElevation} />
 
         {mode === 'orbit' ? (
@@ -118,10 +123,18 @@ export default function TwinViewer({
         )}
       </Canvas>
       {mode === 'walk' && (
-        <p className="pointer-events-none absolute bottom-3 left-1/2 -translate-x-1/2 rounded bg-slate-900/70 px-3 py-1.5 text-xs text-white">
-          In die Ansicht klicken, dann W/A/S/D bzw. Pfeiltasten zum Gehen, Maus zum Umsehen, Esc
-          zum Beenden
-        </p>
+        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 flex-col items-center gap-2">
+          <button
+            id="twin-walk-start"
+            type="button"
+            className="rounded-md bg-sky-700 px-3 py-1.5 text-sm font-medium text-white shadow hover:bg-sky-800"
+          >
+            Rundgang starten
+          </button>
+          <p className="pointer-events-none rounded bg-slate-900/70 px-3 py-1.5 text-xs text-white">
+            W/A/S/D bzw. Pfeiltasten zum Gehen, Maus zum Umsehen, Esc zum Beenden
+          </p>
+        </div>
       )}
     </div>
   );
@@ -193,7 +206,12 @@ function RoomFloor({
         />
       </mesh>
       {showLabel && (
-        <Html position={[cx, 0.15, cz]} center zIndexRange={[20, 0]} style={{ pointerEvents: 'none' }}>
+        <Html
+          position={[cx, 0.15, cz]}
+          center
+          zIndexRange={[20, 0]}
+          style={{ pointerEvents: 'none' }}
+        >
           <div
             className={`whitespace-nowrap rounded px-1.5 py-0.5 text-center text-[11px] leading-tight shadow-sm ${
               selected ? 'bg-sky-700 text-white' : 'bg-white/85 text-slate-800'
@@ -312,7 +330,13 @@ function Walls({
         </mesh>
       ))}
       {glass.map((b) => (
-        <mesh key={b.key} geometry={UNIT_BOX} position={b.position} rotation-y={b.rotationY} scale={b.scale}>
+        <mesh
+          key={b.key}
+          geometry={UNIT_BOX}
+          position={b.position}
+          rotation-y={b.rotationY}
+          scale={b.scale}
+        >
           <meshPhysicalMaterial
             color="#9fd3f0"
             transparent
@@ -324,7 +348,13 @@ function Walls({
         </mesh>
       ))}
       {frames.map((b) => (
-        <mesh key={b.key} geometry={UNIT_BOX} position={b.position} rotation-y={b.rotationY} scale={b.scale}>
+        <mesh
+          key={b.key}
+          geometry={UNIT_BOX}
+          position={b.position}
+          rotation-y={b.rotationY}
+          scale={b.scale}
+        >
           <meshStandardMaterial color="#8b8178" roughness={0.6} />
         </mesh>
       ))}
@@ -468,8 +498,11 @@ function WalkRig({
   const right = useMemo(() => new THREE.Vector3(), []);
   useFrame((_, dt) => {
     const k = keys.current;
-    const f = (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
-    const r = (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) - (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
+    const f =
+      (k.has('KeyW') || k.has('ArrowUp') ? 1 : 0) - (k.has('KeyS') || k.has('ArrowDown') ? 1 : 0);
+    const r =
+      (k.has('KeyD') || k.has('ArrowRight') ? 1 : 0) -
+      (k.has('KeyA') || k.has('ArrowLeft') ? 1 : 0);
     if (!f && !r) return;
     camera.getWorldDirection(fwd);
     fwd.y = 0;
@@ -483,5 +516,5 @@ function WalkRig({
     camera.position.z = Math.max(-hz, Math.min(hz, camera.position.z));
   });
 
-  return <PointerLockControls makeDefault />;
+  return <PointerLockControls makeDefault selector="#twin-walk-start" />;
 }

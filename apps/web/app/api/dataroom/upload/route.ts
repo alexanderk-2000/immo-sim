@@ -7,12 +7,7 @@ import {
   UNSUPPORTED_TYPE_MESSAGE,
   detectMime,
 } from '@/lib/extraction/limits';
-import {
-  anthropicErrorResponse,
-  getClient,
-  isMockMode,
-  jsonError,
-} from '@/lib/extraction/server';
+import { anthropicErrorResponse, getClient, isMockMode, jsonError } from '@/lib/extraction/server';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;

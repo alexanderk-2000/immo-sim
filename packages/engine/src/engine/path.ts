@@ -3,7 +3,7 @@ import { classifyCapex, type CapexTaxYear } from '../capex/classify';
 import { componentRenewals, type CapexEvent } from '../capex/components';
 import { CAPITAL_INCOME_TAX, VORABPAUSCHALE_BASE_RATES } from '../config/tax/capital-income';
 import { CHURCH_TAX_RATES } from '../config/tax/surcharges';
-import { amortizeFinancing } from '../finance/loan';
+import { amortizeFinancing, amortizeTranche, type LoanOptions, type LoanYear } from '../finance/loan';
 import type { MarketPaths } from '../market/paths';
 import { equityMultiple, irr } from '../metrics/irr';
 import { breakEvenYear, cashOnCash, dscr, ltv } from '../metrics/ratios';
@@ -13,10 +13,10 @@ import {
   type LeaseMarketYear,
   type LeaseYear,
 } from '../rent/lease';
-import type { ScenarioInput } from '../schema/input';
+import type { ScenarioInput, Tranche } from '../schema/input';
 import type { YearState } from '../schema/output';
 import { computeAcquisitionCosts, type AcquisitionCosts } from '../tax/acquisition';
-import { depreciationSchedule } from '../tax/afa';
+import { depreciationSchedule, type DepreciationYear } from '../tax/afa';
 import { propertyTaxEffects, type PropertyTaxEffectYear } from '../tax/income';
 import { privateSaleGain } from '../tax/sale';
 import { monthsFromDateInYear } from '../util/date';
@@ -81,6 +81,28 @@ export interface Decisions {
   followUpRate?: (calendarYear: number, trancheId: string) => number | undefined;
   /** Sell at the end of `calendarYear`; the first year returning true overrides `exit.holdingPeriod`. */
   sellAtEndOfYear?: (calendarYear: number) => boolean;
+  /**
+   * Cash-out refinancing (Nachbeleihung), asked at the end of every `calendarYear` except the last horizon year with
+   * the year-end market value and outstanding debt (incl. earlier cash-outs). A non-null answer adds a new annuity
+   * tranche disbursed on 1 January of the following year with principal max(0, targetLtv × marketValue −
+   * outstandingDebt); the principal is paid out to the investor (positive cash flow before tax in that year), the
+   * tranche's interest and repayments are cash out. Follow-up periods use the scenario's follow-up rule.
+   */
+  cashOutRefinance?: (
+    calendarYear: number,
+    state: { marketValue: number; outstandingDebt: number },
+  ) => {
+    targetLtv: number;
+    interestRate: number;
+    fixedRatePeriodYears: number;
+    initialRepaymentRate: number;
+  } | null;
+  /**
+   * Interest on cash-out tranches is a Werbungskosten (§ 9 Abs. 1 Satz 3 Nr. 1 EStG) only if the money is used for the
+   * rented property (Veranlassungszusammenhang). ASSUMPTION: by default the payout is used privately, so the interest
+   * is NOT deductible; set true if the cash-out finances the property (e. g. a modernization).
+   */
+  cashOutInterestDeductible?: boolean;
 }
 
 export interface SpecialLevy {
@@ -130,6 +152,12 @@ export interface PathContext {
   initialPriceMultiple?: number;
   /** Compute IRR / equity multiple for every exit-matrix row (default true; Monte Carlo may switch it off). */
   exitMatrixIrr?: boolean;
+  /**
+   * Compute the exit matrix for every year (default true). With false and a fixed `exit.holdingPeriod`, only the
+   * row of the exit year is computed (Monte Carlo speed-up); `summary.exitMatrix` then holds that single row and
+   * `bestExitYear` is null. Ignored for `holdingPeriod: 'optimal'`.
+   */
+  fullExitMatrix?: boolean;
   decisions?: Decisions;
 }
 
@@ -191,6 +219,8 @@ export interface PathResult {
   summary: PathSummary;
   /** ETF benchmark years 1 … exitYear. */
   etf: EtfYear[];
+  /** Cash-out refinancings (`Decisions.cashOutRefinance`): disbursement year and principal paid out. */
+  cashOuts: { calendarYear: number; principal: number }[];
 }
 
 /** § 558 Abs. 2 BGB: the Mietspiegel reflects rents agreed or changed in the last six years. */

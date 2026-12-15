@@ -284,3 +284,7 @@ export function fromLlmOutput(
     },
   };
 }
+
+/** Stable id of the i-th uploaded file (plans first, then photos), shared by client and server. */
+export const fileRefId = (role: 'plan' | 'photo', index: number) =>
+  `${role === 'plan' ? 'plan' : 'foto'}-${index + 1}`;

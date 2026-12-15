@@ -11,7 +11,8 @@ export const MAX_PARALLEL_UPLOADS = 3;
 export const PDF_MIME = 'application/pdf';
 export const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp'] as const;
 export const ACCEPTED_MIMES = [PDF_MIME, ...IMAGE_MIMES] as const;
-export const ACCEPT_ATTR = '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp';
+export const ACCEPT_ATTR =
+  '.pdf,.jpg,.jpeg,.png,.webp,application/pdf,image/jpeg,image/png,image/webp';
 
 const EXT_MIME: Record<string, string> = {
   pdf: PDF_MIME,

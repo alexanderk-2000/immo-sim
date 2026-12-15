@@ -27,7 +27,12 @@ export const COMPONENT_TYPES = Object.keys(COMPONENT_TYPE_LABELS) as ComponentTy
 
 export const FIELD_CATALOG: readonly FieldDef[] = [
   { pattern: 'name', label: 'Szenarioname', kind: 'text', hint: 'kurze Objektbezeichnung' },
-  { pattern: 'description', label: 'Beschreibung', kind: 'text', hint: 'Lage, Zustand, Mietsituation in einem Satz' },
+  {
+    pattern: 'description',
+    label: 'Beschreibung',
+    kind: 'text',
+    hint: 'Lage, Zustand, Mietsituation in einem Satz',
+  },
   {
     pattern: 'property.kind',
     label: 'Objektart',
@@ -83,7 +88,12 @@ export const FIELD_CATALOG: readonly FieldDef[] = [
     kind: 'rate',
     hint: 'Dezimalbruch, z. B. 28/1.000 = 0.028; MFH: 1',
   },
-  { pattern: 'property.units.{i}.label', label: 'Bezeichnung', kind: 'text', hint: 'z. B. "WE 12, 2. OG links"' },
+  {
+    pattern: 'property.units.{i}.label',
+    label: 'Bezeichnung',
+    kind: 'text',
+    hint: 'z. B. "WE 12, 2. OG links"',
+  },
   { pattern: 'property.units.{i}.livingArea', label: 'Wohnfläche', kind: 'number', unit: 'm²' },
   {
     pattern: 'property.units.{i}.lease.currentMonthlyColdRent',
@@ -208,7 +218,12 @@ export const FIELD_CATALOG: readonly FieldDef[] = [
     kind: 'money',
     unit: '€/Monat',
   },
-  { pattern: 'financing.tranches.{i}.principal', label: 'Darlehensbetrag', kind: 'money', unit: '€' },
+  {
+    pattern: 'financing.tranches.{i}.principal',
+    label: 'Darlehensbetrag',
+    kind: 'money',
+    unit: '€',
+  },
   { pattern: 'financing.tranches.{i}.interestRate', label: 'Sollzins', kind: 'rate' },
   {
     pattern: 'financing.tranches.{i}.fixedRatePeriodYears',
@@ -253,10 +268,7 @@ export function fieldLabel(path: string): string {
  * Converts a catalog path into concrete segments for `getIn`/`setIn`: component types become the
  * index of the matching component (or `null` when the scenario has none of that type yet).
  */
-export function resolvePath(
-  scenario: ScenarioInputRaw,
-  path: string,
-): (string | number)[] | null {
+export function resolvePath(scenario: ScenarioInputRaw, path: string): (string | number)[] | null {
   const segs = path.split('.');
   const out: (string | number)[] = [];
   for (let i = 0; i < segs.length; i++) {

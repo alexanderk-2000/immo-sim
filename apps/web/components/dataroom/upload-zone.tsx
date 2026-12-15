@@ -2,7 +2,7 @@
 
 import { useRef, useState } from 'react';
 import { DOCUMENT_TYPE_LABELS, type DocumentInfo } from '@/lib/extraction/schema';
-import { ACCEPT_ATTR, formatBytes } from '@/lib/extraction/limits';
+import { ACCEPT_ATTR, MAX_UPLOAD_BYTES, formatBytes } from '@/lib/extraction/limits';
 
 export type UploadStatus = 'queued' | 'uploading' | 'done' | 'error';
 
@@ -108,7 +108,7 @@ export function UploadZone({
                 ) : null}
                 <span className="text-xs text-slate-500 tabular-nums">{formatBytes(f.size)}</span>
                 <span className={`rounded px-2 py-0.5 text-xs font-medium ${cls}`}>{label}</span>
-                {f.status === 'error' && f.mimeType ? (
+                {f.status === 'error' && f.mimeType && f.size <= MAX_UPLOAD_BYTES ? (
                   <button
                     type="button"
                     onClick={() => onRetry(f.localId)}

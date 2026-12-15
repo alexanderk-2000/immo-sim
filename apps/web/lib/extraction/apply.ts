@@ -33,7 +33,8 @@ export function coerceValue(def: FieldDef, value: unknown): { value: unknown } |
     case 'number':
     case 'integer':
     case 'rate': {
-      const n = typeof value === 'number' ? value : typeof value === 'string' ? parseNumber(value) : null;
+      const n =
+        typeof value === 'number' ? value : typeof value === 'string' ? parseNumber(value) : null;
       if (n === null || !Number.isFinite(n)) return { error: 'Keine gültige Zahl' };
       if (def.kind === 'integer' && !Number.isInteger(n)) return { error: 'Ganze Zahl erwartet' };
       // Rates are decimal fractions; a value > 1 was almost certainly given in percent.
@@ -117,15 +118,24 @@ function setOne(s: Raw, path: string, value: unknown, acceptedPaths: Set<string>
   if (root === 'property' && second === 'units') {
     s = ensureUnit(s, Number(third));
     if (path.endsWith('.lease.contract.type')) {
-      if (value === 'graduated') throw new Error('Staffelmiete bitte im Assistenten mit Stufen erfassen');
+      if (value === 'graduated')
+        throw new Error('Staffelmiete bitte im Assistenten mit Stufen erfassen');
       return setIn(s, segs.slice(0, -1), { type: value });
     }
-    return setIn(s, segs.map((x, i) => (i === 2 ? Number(x) : x)), value);
+    return setIn(
+      s,
+      segs.map((x, i) => (i === 2 ? Number(x) : x)),
+      value,
+    );
   }
 
   if (root === 'financing' && second === 'tranches') {
     s = ensureTranche(s, Number(third));
-    return setIn(s, segs.map((x, i) => (i === 2 ? Number(x) : x)), value);
+    return setIn(
+      s,
+      segs.map((x, i) => (i === 2 ? Number(x) : x)),
+      value,
+    );
   }
 
   if (root === 'property' && second === 'components') {
@@ -190,9 +200,17 @@ export function applyProposals(base: ScenarioInputRaw, accepted: Proposal[]): Ap
     const unitArea = acceptedPaths.has('property.units.0.livingArea');
     const totalArea = acceptedPaths.has('property.livingArea');
     if (totalArea && !unitArea)
-      scenario = setIn(scenario, ['property', 'units', 0, 'livingArea'], scenario.property.livingArea);
+      scenario = setIn(
+        scenario,
+        ['property', 'units', 0, 'livingArea'],
+        scenario.property.livingArea,
+      );
     if (unitArea && !totalArea)
-      scenario = setIn(scenario, ['property', 'livingArea'], scenario.property.units[0]!.livingArea);
+      scenario = setIn(
+        scenario,
+        ['property', 'livingArea'],
+        scenario.property.units[0]!.livingArea,
+      );
   }
 
   const res = scenarioInputSchema.safeParse(scenario);

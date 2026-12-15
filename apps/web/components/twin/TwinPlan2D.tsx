@@ -14,7 +14,13 @@ export interface TwinPlan2DProps {
 }
 
 /** Architectural 2D plan (SVG): rooms, walls with openings, door swings, windows, labels. */
-export function TwinPlan2D({ model, levelId, selectedRoomId, onSelectRoom, height = 560 }: TwinPlan2DProps) {
+export function TwinPlan2D({
+  model,
+  levelId,
+  selectedRoomId,
+  onSelectRoom,
+  height = 560,
+}: TwinPlan2DProps) {
   const bb = useMemo(() => boundingBox(model), [model]);
   const pad = 0.8;
   const vbW = bb.width + 2 * pad;
@@ -126,10 +132,23 @@ export function TwinPlan2D({ model, levelId, selectedRoomId, onSelectRoom, heigh
           const fs = Math.min(0.32, Math.max(0.18, Math.sqrt(r.area) * 0.09));
           return (
             <g key={`l-${r.id}`} pointerEvents="none">
-              <text x={X(cx)} y={Y(cy) - fs * 0.15} textAnchor="middle" fontSize={fs} fill="#0f172a" fontWeight={600}>
+              <text
+                x={X(cx)}
+                y={Y(cy) - fs * 0.15}
+                textAnchor="middle"
+                fontSize={fs}
+                fill="#0f172a"
+                fontWeight={600}
+              >
                 {r.name}
               </text>
-              <text x={X(cx)} y={Y(cy) + fs * 1.05} textAnchor="middle" fontSize={fs * 0.85} fill="#334155">
+              <text
+                x={X(cx)}
+                y={Y(cy) + fs * 1.05}
+                textAnchor="middle"
+                fontSize={fs * 0.85}
+                fill="#334155"
+              >
                 {formatNum(r.area)} m²
               </text>
             </g>
@@ -147,7 +166,13 @@ function DoorSwing({
   X,
   Y,
 }: {
-  o: { a: readonly [number, number]; b: readonly [number, number]; width: number; nx: number; ny: number };
+  o: {
+    a: readonly [number, number];
+    b: readonly [number, number];
+    width: number;
+    nx: number;
+    ny: number;
+  };
   X: (x: number) => number;
   Y: (y: number) => number;
 }) {
@@ -157,13 +182,21 @@ function DoorSwing({
   return (
     <g fill="none" stroke="#64748b" strokeWidth={0.02}>
       <line x1={X(o.a[0])} y1={Y(o.a[1])} x2={X(tip[0])} y2={Y(tip[1])} strokeWidth={0.035} />
-      <path d={`M ${X(tip[0])} ${Y(tip[1])} A ${r} ${r} 0 0 ${sweep(o)} ${X(o.b[0])} ${Y(o.b[1])}`} strokeDasharray="0.06 0.04" />
+      <path
+        d={`M ${X(tip[0])} ${Y(tip[1])} A ${r} ${r} 0 0 ${sweep(o)} ${X(o.b[0])} ${Y(o.b[1])}`}
+        strokeDasharray="0.06 0.04"
+      />
     </g>
   );
 }
 
 /** SVG arc sweep flag for the door swing (depends on the mirrored y axis). */
-function sweep(o: { a: readonly [number, number]; b: readonly [number, number]; nx: number; ny: number }) {
+function sweep(o: {
+  a: readonly [number, number];
+  b: readonly [number, number];
+  nx: number;
+  ny: number;
+}) {
   const ux = o.b[0] - o.a[0];
   const uy = o.b[1] - o.a[1];
   // cross(n, u) in plan coordinates; y flip in SVG inverts the orientation
@@ -174,7 +207,15 @@ function ScaleBar({ x, y }: { x: number; y: number }) {
   return (
     <g>
       <rect x={x} y={y - 0.06} width={1} height={0.06} fill="#0f172a" />
-      <rect x={x + 1} y={y - 0.06} width={1} height={0.06} fill="#fff" stroke="#0f172a" strokeWidth={0.01} />
+      <rect
+        x={x + 1}
+        y={y - 0.06}
+        width={1}
+        height={0.06}
+        fill="#fff"
+        stroke="#0f172a"
+        strokeWidth={0.01}
+      />
       <text x={x} y={y - 0.12} fontSize={0.18} fill="#334155">
         0
       </text>
@@ -188,7 +229,10 @@ function ScaleBar({ x, y }: { x: number; y: number }) {
 function NorthArrow({ x, y }: { x: number; y: number }) {
   return (
     <g>
-      <path d={`M ${x} ${y - 0.3} L ${x + 0.12} ${y + 0.1} L ${x} ${y} L ${x - 0.12} ${y + 0.1} Z`} fill="#334155" />
+      <path
+        d={`M ${x} ${y - 0.3} L ${x + 0.12} ${y + 0.1} L ${x} ${y} L ${x - 0.12} ${y + 0.1} Z`}
+        fill="#334155"
+      />
       <text x={x} y={y + 0.32} fontSize={0.16} textAnchor="middle" fill="#334155">
         Plan-Oben
       </text>

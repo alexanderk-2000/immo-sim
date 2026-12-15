@@ -4,6 +4,7 @@ import type { BetaContentBlockParam } from '@anthropic-ai/sdk/resources/beta/mes
 import { postProcessModel } from '@/lib/twin/geometry';
 import { mockFloorPlan } from '@/lib/twin/mock';
 import {
+  fileRefId,
   floorPlanModelSchema,
   fromLlmOutput,
   llmFloorPlanSchema,
@@ -25,7 +26,10 @@ type ImageType = (typeof IMAGE_TYPES)[number];
 const jsonError = (status: number, error: string) => Response.json({ error }, { status });
 
 /** JSON schema of the structured output, without the SDK's auto-parse (we validate ourselves). */
-const OUTPUT_FORMAT = { type: 'json_schema' as const, schema: betaZodOutputFormat(llmFloorPlanSchema).schema };
+const OUTPUT_FORMAT = {
+  type: 'json_schema' as const,
+  schema: betaZodOutputFormat(llmFloorPlanSchema).schema,
+};
 
 /**
  * POST multipart/form-data with fields `plans` (Grundrisse: PDF/JPG/PNG/WebP) and `photos`
@@ -44,12 +48,17 @@ export async function POST(req: Request) {
     ...form.getAll('plans').map((f) => ({ f, role: 'plan' as const })),
     ...form.getAll('photos').map((f) => ({ f, role: 'photo' as const })),
   ];
-  const files = entries.filter((e): e is { f: File; role: 'plan' | 'photo' } => e.f instanceof File);
+  const files = entries.filter(
+    (e): e is { f: File; role: 'plan' | 'photo' } => e.f instanceof File,
+  );
   if (!files.some((e) => e.role === 'plan')) {
     return jsonError(400, 'Bitte mindestens einen Grundriss hochladen.');
   }
   if (files.length > MAX_FILES) {
-    return jsonError(400, `Höchstens ${MAX_FILES} Dateien pro Analyse (erhalten: ${files.length}).`);
+    return jsonError(
+      400,
+      `Höchstens ${MAX_FILES} Dateien pro Analyse (erhalten: ${files.length}).`,
+    );
   }
   for (const { f, role } of files) {
     if (f.size > MAX_BYTES) return jsonError(413, `„${f.name}“ ist größer als 4 MB.`);
@@ -71,7 +80,7 @@ export async function POST(req: Request) {
   }
 
   const refs: UploadedFileRef[] = files.map(({ f, role }, i) => ({
-    id: `${role === 'plan' ? 'plan' : 'foto'}-${i + 1}`,
+    id: fileRefId(role, i),
     fileName: f.name,
     role,
   }));
@@ -79,12 +88,18 @@ export async function POST(req: Request) {
   const encoder = new TextEncoder();
   const stream = new ReadableStream<Uint8Array>({
     async start(controller) {
-      const send = (e: AnalyzeEvent) => controller.enqueue(encoder.encode(JSON.stringify(e) + '\n'));
+      const send = (e: AnalyzeEvent) =>
+        controller.enqueue(encoder.encode(JSON.stringify(e) + '\n'));
       try {
         const model =
           process.env.TWIN_MOCK === '1'
             ? await runMock(refs, send)
-            : await runClaude(files.map((e) => e.f), refs, send, req.signal);
+            : await runClaude(
+                files.map((e) => e.f),
+                refs,
+                send,
+                req.signal,
+              );
         send({ type: 'result', model });
       } catch (err) {
         send({ type: 'error', message: describeError(err) });
@@ -114,7 +129,10 @@ async function runClaude(
   for (const [i, f] of files.entries()) {
     const ref = refs[i]!;
     const data = Buffer.from(await f.arrayBuffer()).toString('base64');
-    content.push({ type: 'text', text: `fileId "${ref.id}" (${ref.role === 'plan' ? 'Grundriss' : 'Foto'}): ${ref.fileName}` });
+    content.push({
+      type: 'text',
+      text: `fileId "${ref.id}" (${ref.role === 'plan' ? 'Grundriss' : 'Foto'}): ${ref.fileName}`,
+    });
     if (f.type === 'application/pdf') {
       content.push({
         type: 'document',
@@ -122,7 +140,10 @@ async function runClaude(
         title: ref.fileName,
       });
     } else {
-      content.push({ type: 'image', source: { type: 'base64', media_type: f.type as ImageType, data } });
+      content.push({
+        type: 'image',
+        source: { type: 'base64', media_type: f.type as ImageType, data },
+      });
     }
   }
   content.push({ type: 'text', text: buildUserText(refs) });
@@ -175,7 +196,9 @@ async function runClaude(
   }
   const parsed = llmFloorPlanSchema.safeParse(raw);
   if (!parsed.success) {
-    throw new UserFacingError(`Die Modellantwort passt nicht zum Schema: ${parsed.error.issues[0]?.message ?? ''}`);
+    throw new UserFacingError(
+      `Die Modellantwort passt nicht zum Schema: ${parsed.error.issues[0]?.message ?? ''}`,
+    );
   }
   if (parsed.data.levels.length === 0) {
     parsed.data.levels.push({ id: 'L0', name: 'Geschoss', elevation: 0, height: 2.75 });
@@ -183,7 +206,8 @@ async function runClaude(
   }
   const model = postProcessModel(fromLlmOutput(parsed.data, refs, msg.model));
   const fellBack = msg.content.some((b) => b.type === 'fallback');
-  if (fellBack) model.meta.warnings.push(`Analyse wurde vom Ersatzmodell ${msg.model} durchgeführt.`);
+  if (fellBack)
+    model.meta.warnings.push(`Analyse wurde vom Ersatzmodell ${msg.model} durchgeführt.`);
   return floorPlanModelSchema.parse(model);
 }
 
@@ -192,9 +216,11 @@ class UserFacingError extends Error {}
 function describeError(err: unknown): string {
   if (err instanceof UserFacingError) return err.message;
   if (err instanceof Anthropic.AuthenticationError) return 'Der API-Schlüssel wurde abgelehnt.';
-  if (err instanceof Anthropic.RateLimitError) return 'Rate-Limit erreicht – bitte später erneut versuchen.';
+  if (err instanceof Anthropic.RateLimitError)
+    return 'Rate-Limit erreicht – bitte später erneut versuchen.';
   if (err instanceof Anthropic.APIUserAbortError) return 'Analyse abgebrochen.';
-  if (err instanceof Anthropic.APIError) return `Fehler der Claude API (${err.status ?? '?'}): ${err.message}`;
+  if (err instanceof Anthropic.APIError)
+    return `Fehler der Claude API (${err.status ?? '?'}): ${err.message}`;
   console.error('floorplan/analyze failed', err);
   return 'Unerwarteter Fehler bei der Analyse.';
 }

@@ -74,7 +74,13 @@ export async function POST(req: Request) {
   if (client instanceof NextResponse) return client;
 
   const content: ContentBlock[] = [
-    { type: 'text', text: buildUserIntro(files.map((f) => f.name), hints) },
+    {
+      type: 'text',
+      text: buildUserIntro(
+        files.map((f) => f.name),
+        hints,
+      ),
+    },
   ];
   for (const f of files) {
     if (f.mimeType === PDF_MIME) {
