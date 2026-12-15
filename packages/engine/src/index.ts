@@ -20,6 +20,8 @@ export * from './config/defaults/component-lifetimes';
 export * from './config/defaults/component-condition';
 export * from './config/defaults/tax-simplifications';
 export { berlinEtw2Zi } from './fixtures/berlin-etw-2zi';
+export { leipzigEtw3Zi } from './fixtures/leipzig-etw-3zi';
+export { dortmundMfh6We } from './fixtures/dortmund-mfh-6we';
 
 // Modules
 export * from './util/date';

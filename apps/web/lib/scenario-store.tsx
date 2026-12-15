@@ -108,6 +108,8 @@ export interface ScenarioStore {
   updateScenario: (scenario: ScenarioInputRaw, id?: string) => void;
   /** Add a copy of the active scenario (or the Berlin fixture when `fromFixture`). */
   addScenario: (opts?: { fromFixture?: boolean }) => string | null;
+  /** Add an example as a new scenario and activate it; replaces the active scenario when all slots are used. */
+  loadExample: (scenario: ScenarioInputRaw) => { id: string; replaced: boolean };
   removeScenario: (id: string) => void;
   resetActive: () => void;
   exportJson: (id?: string) => void;
@@ -153,6 +155,19 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
       return id;
     },
     [state.scenarios.length, active.scenario],
+  );
+  const loadExample = useCallback(
+    (scenario: ScenarioInputRaw) => {
+      const copy = clone(scenario);
+      if (state.scenarios.length >= MAX_SCENARIOS) {
+        dispatch({ type: 'update', id: active.id, scenario: copy });
+        return { id: active.id, replaced: true };
+      }
+      const id = newId();
+      dispatch({ type: 'add', entry: { id, scenario: copy } });
+      return { id, replaced: false };
+    },
+    [state.scenarios.length, active.id],
   );
   const removeScenario = useCallback((id: string) => dispatch({ type: 'remove', id }), []);
   const resetActive = useCallback(
@@ -218,6 +233,7 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
       setActive,
       updateScenario,
       addScenario,
+      loadExample,
       removeScenario,
       resetActive,
       exportJson,
@@ -230,6 +246,7 @@ export function ScenarioProvider({ children }: { children: ReactNode }) {
       setActive,
       updateScenario,
       addScenario,
+      loadExample,
       removeScenario,
       resetActive,
       exportJson,
