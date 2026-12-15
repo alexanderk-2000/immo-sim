@@ -46,8 +46,10 @@ export interface LoanOptions {
   specialRepayment?: (calendarYear: number, trancheId: string) => number;
 }
 export function amortizeTranche(tranche: Tranche, opts: LoanOptions): LoanYear[];
-export function amortizeFinancing(financing: ScenarioInput['financing'], opts: Omit<LoanOptions, 'followUpFixedRatePeriodYears' | 'followUpRepaymentRate'>):
-  { byTranche: Record<string, LoanYear[]>; total: LoanYear[] };
+export function amortizeFinancing(
+  financing: ScenarioInput['financing'],
+  opts: Omit<LoanOptions, 'followUpFixedRatePeriodYears' | 'followUpRepaymentRate'>,
+): { byTranche: Record<string, LoanYear[]>; total: LoanYear[] };
 ```
 
 Monatliche Amortisation, Annuität = Darlehen × (Zins + Anfangstilgung) / 12. Sondertilgung am Jahresende.
@@ -74,7 +76,12 @@ export interface LeaseYear {
   rentLoss: number;
   effectiveRent: number;
   monthlyRentEndOfYear: number;
-  increases: { date: string; from: number; to: number; reason: 'mietspiegel' | 'index' | 'staffel' | 'relet' | 'modernization' }[];
+  increases: {
+    date: string;
+    from: number;
+    to: number;
+    reason: 'mietspiegel' | 'index' | 'staffel' | 'relet' | 'modernization';
+  }[];
   turnover: boolean;
 }
 export interface LeaseOptions {
@@ -87,7 +94,12 @@ export interface LeaseOptions {
   /** Fortgeltung der Mietpreisbremse nach Ablauf der Ermächtigung (Default true). */
   rentControlContinues?: boolean;
 }
-export function projectLease(unit: Unit, market: LeaseMarketYear[], events: LeaseEvents[], opts: LeaseOptions): LeaseYear[];
+export function projectLease(
+  unit: Unit,
+  market: LeaseMarketYear[],
+  events: LeaseEvents[],
+  opts: LeaseOptions,
+): LeaseYear[];
 ```
 
 Vermieter schöpft Erhöhungen maximal aus (frühestmöglich, so hoch wie zulässig).
@@ -97,54 +109,141 @@ Vermieter schöpft Erhöhungen maximal aus (frühestmöglich, so hoch wie zuläs
 ```ts
 // tax/acquisition.ts
 export interface AcquisitionCosts {
-  price: number; inventory: number; transferTax: number; notary: number; broker: number; total: number;
+  price: number;
+  inventory: number;
+  transferTax: number;
+  notary: number;
+  broker: number;
+  total: number;
   realEstatePrice: number; // price − inventory
   landShare: number; // Anteil Boden an Immobilien-AK
-  landBasis: number; buildingBasis: number; // inkl. anteiliger Nebenkosten
+  landBasis: number;
+  buildingBasis: number; // inkl. anteiliger Nebenkosten
   inventoryBasis: number; // inkl. anteiliger Notar/Makler (keine GrESt)
 }
 export function computeAcquisitionCosts(input: ScenarioInput): AcquisitionCosts;
 
 // tax/afa.ts
-export interface DepreciationYear { calendarYear: number; building: number; inventory: number; special7b: number; total: number; buildingBookValue: number }
-export function depreciationSchedule(input: ScenarioInput, acq: AcquisitionCosts,
+export interface DepreciationYear {
+  calendarYear: number;
+  building: number;
+  inventory: number;
+  special7b: number;
+  total: number;
+  buildingBookValue: number;
+}
+export function depreciationSchedule(
+  input: ScenarioInput,
+  acq: AcquisitionCosts,
   additions: { calendarYear: number; amount: number }[], // nachträgliche HK / anschaffungsnahe HK
-  years: number): DepreciationYear[];
+  years: number,
+): DepreciationYear[];
 
 // capex/components.ts
-export interface CapexEvent { calendarYear: number; label: string; amount: number; kind: 'maintenance' | 'improvement'; paidFromWegReserve: boolean; routine?: boolean }
-export function componentRenewals(input: ScenarioInput, costIndex: number[] /* pro Jahr, 1.0 = Startjahr */,
-  opts?: { costFactors?: Record<string, number>; renewalYearOverrides?: Record<string, number> }): CapexEvent[];
+export interface CapexEvent {
+  calendarYear: number;
+  label: string;
+  amount: number;
+  kind: 'maintenance' | 'improvement';
+  paidFromWegReserve: boolean;
+  routine?: boolean;
+}
+export function componentRenewals(
+  input: ScenarioInput,
+  costIndex: number[] /* pro Jahr, 1.0 = Startjahr */,
+  opts?: { costFactors?: Record<string, number>; renewalYearOverrides?: Record<string, number> },
+): CapexEvent[];
 
 // capex/classify.ts
-export interface CapexTaxYear { calendarYear: number; immediatelyDeductible: number; capitalized: number; distributed: number; distributedDeduction: number; cashOut: number }
-export function classifyCapex(events: CapexEvent[], opts: { startYear: number; years: number; handoverDate: string;
-  buildingAcquisitionCost: number; distributeLargeMaintenanceYears?: 1 | 2 | 3 | 4 | 5; vatRate?: number }): CapexTaxYear[];
+export interface CapexTaxYear {
+  calendarYear: number;
+  immediatelyDeductible: number;
+  capitalized: number;
+  distributed: number;
+  distributedDeduction: number;
+  cashOut: number;
+}
+export function classifyCapex(
+  events: CapexEvent[],
+  opts: {
+    startYear: number;
+    years: number;
+    handoverDate: string;
+    buildingAcquisitionCost: number;
+    distributeLargeMaintenanceYears?: 1 | 2 | 3 | 4 | 5;
+    vatRate?: number;
+  },
+): CapexTaxYear[];
 ```
 
 ### `tax/income.ts`, `tax/sale.ts`
 
 ```ts
-export function incomeTax(zvE: number, calendarYear: number, assessment: 'single' | 'joint'): number; // § 32a, abgerundet
-export function solidaritySurcharge(incomeTax: number, calendarYear: number, assessment: 'single' | 'joint'): number;
-export function totalTax(p: { zvE: number; calendarYear: number; assessment: 'single' | 'joint'; churchRate: number | null }):
-  { incomeTax: number; soli: number; churchTax: number; total: number };
+export function incomeTax(
+  zvE: number,
+  calendarYear: number,
+  assessment: 'single' | 'joint',
+): number; // § 32a, abgerundet
+export function solidaritySurcharge(
+  incomeTax: number,
+  calendarYear: number,
+  assessment: 'single' | 'joint',
+): number;
+export function totalTax(p: {
+  zvE: number;
+  calendarYear: number;
+  assessment: 'single' | 'joint';
+  churchRate: number | null;
+}): { incomeTax: number; soli: number; churchTax: number; total: number };
 /** Differenzmethode mit Verlustausgleich/-vortrag (§ 10d EStG). */
-export function propertyTaxEffects(years: { calendarYear: number; baseZvE: number; propertyIncome: number }[],
-  p: { assessment: 'single' | 'joint'; churchRate: number | null }): { calendarYear: number; taxWith: number; taxWithout: number; effect: number; lossCarryforward: number }[];
+export function propertyTaxEffects(
+  years: { calendarYear: number; baseZvE: number; propertyIncome: number }[],
+  p: { assessment: 'single' | 'joint'; churchRate: number | null },
+): {
+  calendarYear: number;
+  taxWith: number;
+  taxWithout: number;
+  effect: number;
+  lossCarryforward: number;
+}[];
 
-export function privateSaleGain(p: { purchaseContractDate: string; saleContractDate: string; salePrice: number; saleCosts: number;
-  acquisitionCostsRealEstate: number; depreciationTaken: number; capitalizedImprovements: number }):
-  { daysHeld: number; withinSpeculationPeriod: boolean; gain: number; taxableGain: number };
+export function privateSaleGain(p: {
+  purchaseContractDate: string;
+  saleContractDate: string;
+  salePrice: number;
+  saleCosts: number;
+  acquisitionCostsRealEstate: number;
+  depreciationTaken: number;
+  capitalizedImprovements: number;
+}): { daysHeld: number; withinSpeculationPeriod: boolean; gain: number; taxableGain: number };
 ```
 
 ### `benchmark/etf.ts`, `metrics/*`
 
 ```ts
-export interface EtfYear { calendarYear: number; contribution: number; withdrawal: number; valueBeforeTax: number; vorabpauschale: number; taxPaid: number; costBasis: number }
-export function simulateEtf(p: { startYear: number; initialInvestment: number; flows: number[] /* Jahresende: + Einzahlung, − Entnahme */;
-  returns: number[] /* Bruttorendite je Jahr vor TER */; ter: number; partialExemption: number; saverAllowance: number;
-  baseRate: (calendarYear: number) => number; churchRate: number | null }): { years: EtfYear[]; liquidationValueAfterTax: number[] /* je Jahr bei Verkauf am Jahresende */ };
+export interface EtfYear {
+  calendarYear: number;
+  contribution: number;
+  withdrawal: number;
+  valueBeforeTax: number;
+  vorabpauschale: number;
+  taxPaid: number;
+  costBasis: number;
+}
+export function simulateEtf(p: {
+  startYear: number;
+  initialInvestment: number;
+  flows: number[] /* Jahresende: + Einzahlung, − Entnahme */;
+  returns: number[] /* Bruttorendite je Jahr vor TER */;
+  ter: number;
+  partialExemption: number;
+  saverAllowance: number;
+  baseRate: (calendarYear: number) => number;
+  churchRate: number | null;
+}): {
+  years: EtfYear[];
+  liquidationValueAfterTax: number[]; /* je Jahr bei Verkauf am Jahresende */
+};
 
 // metrics/irr.ts, metrics/ratios.ts, metrics/exit.ts
 export function irr(cashflows: number[]): number | null; // t=0..n, jährlich
@@ -159,7 +258,10 @@ export function breakEvenYear(cumulative: number[]): number | null; // erstes Ja
 
 ```ts
 // random/rng.ts
-export interface Rng { next(): number /* [0,1) */; normal(): number }
+export interface Rng {
+  next(): number /* [0,1) */;
+  normal(): number;
+}
 export function createRng(seed: number): Rng;
 /** Common Random Numbers: unabhängiger, reproduzierbarer Teilstrom je (seed, path, stream). */
 export function streamRng(seed: number, path: number, stream: number): Rng;
@@ -169,9 +271,20 @@ export function cholesky(m: number[][]): number[][]; // wirft bei nicht positiv 
 export function nearestCorrelation(m: number[][]): number[][];
 
 // market/paths.ts — Layout path-major: idx = p * years + t
-export interface MarketPaths { paths: number; years: number;
-  interestRate: Float64Array; inflation: Float64Array; marketRentGrowth: Float64Array; priceMultiple: Float64Array;
-  cpiIndex: Float64Array; rentIndex: Float64Array; regime: Uint8Array }
-export function simulateMarketPaths(sim: ScenarioInput['simulation'], opts?: { paths?: number }): MarketPaths;
+export interface MarketPaths {
+  paths: number;
+  years: number;
+  interestRate: Float64Array;
+  inflation: Float64Array;
+  marketRentGrowth: Float64Array;
+  priceMultiple: Float64Array;
+  cpiIndex: Float64Array;
+  rentIndex: Float64Array;
+  regime: Uint8Array;
+}
+export function simulateMarketPaths(
+  sim: ScenarioInput['simulation'],
+  opts?: { paths?: number },
+): MarketPaths;
 export function expectedMarketPath(sim: ScenarioInput['simulation']): MarketPaths; // paths = 1, ohne Schocks
 ```

@@ -9,7 +9,7 @@ import {
   type LoanOptions,
   type LoanYear,
 } from '../finance/loan';
-import type { MarketPaths } from '../market/paths';
+import { expectedMarketPath, type MarketPaths } from '../market/paths';
 import { equityMultiple, irr } from '../metrics/irr';
 import { breakEvenYear, cashOnCash, dscr, ltv } from '../metrics/ratios';
 import {
@@ -366,6 +366,14 @@ export interface PathStatic {
   loanFixed: LoanYear[] | null;
   /** Expected-return ETF path (default when no `etfReturns` are given). */
   defaultEtfReturns: number[];
+  /** Price multiple of the expected (shock-free) market path per year, M_0 = priceMultiple.longRunMean. */
+  expectedPriceMultiple: Float64Array;
+}
+
+/** Price multiple per year of the shock-free market path starting at `m0`. */
+function expectedPriceMultiples(input: ScenarioInput, m0?: number): Float64Array {
+  return expectedMarketPath(input.simulation, m0 !== undefined ? { initialPriceMultiple: m0 } : {})
+    .priceMultiple;
 }
 
 export function precomputePathStatic(input: ScenarioInput): PathStatic {
@@ -420,6 +428,7 @@ export function precomputePathStatic(input: ScenarioInput): PathStatic {
           }).total
         : null,
     defaultEtfReturns: new Array<number>(H).fill(bm.expectedReturn),
+    expectedPriceMultiple: expectedPriceMultiples(input),
   };
 }
 
@@ -438,7 +447,10 @@ export function precomputePathStatic(input: ScenarioInput): PathStatic {
  *   deductible / capitalized when the WEG spends them (BFH v. 14.01.2025, IX R 19/24). The owner's share of the
  *   reserve is tracked notionally; if it cannot cover a reserve-financed measure, the shortfall is collected as a
  *   Sonderumlage (cash out, not deductible again: the measure itself is already deducted).
- * - Market value: 'growth' → (price − inventory) × (1 + g)^t; 'multiple' → multiple × (M_t / M_0) × annual
+ * - Market value: 'growth' → (initialMarketValue ?? price − inventory) × (1 + g)^t × M_t / E[M_t], where E[M_t] is the
+ *   multiple of the shock-free market path: the appreciation rate sets the expected trend, the stochastic price
+ *   multiple adds market risk (ratio = 1 on the expected path, so the deterministic base case is unchanged);
+ *   'multiple' → multiple × (M_t / M_0) × annual
  *   contractual cold rent at year end, M_t from the market path (constant multiple if M_t = M_0). Inventory is
  *   assumed worthless at sale.
  * - netWorth = market value − outstanding debt (equity in the property); cumulative liquidity is reported separately.
@@ -555,6 +567,10 @@ export function simulatePath(
   // ---- rents and market value per year (independent of the loan) ----
   const val = input.exit.valuation;
   const m0 = ctx.initialPriceMultiple ?? input.simulation.processes.priceMultiple.longRunMean;
+  const expectedM =
+    val.mode === 'growth' && ctx.initialPriceMultiple !== undefined
+      ? expectedPriceMultiples(input, ctx.initialPriceMultiple)
+      : st.expectedPriceMultiple;
   const grossY = new Float64Array(H);
   const vacancyY = new Float64Array(H);
   const rentLossY = new Float64Array(H);
@@ -595,7 +611,9 @@ export function simulatePath(
     annualRentY[t] = annualRent;
     const mv =
       val.mode === 'growth'
-        ? (val.initialMarketValue ?? acq.realEstatePrice) * (1 + val.annualAppreciation) ** (t + 1)
+        ? (val.initialMarketValue ?? acq.realEstatePrice) *
+          (1 + val.annualAppreciation) ** (t + 1) *
+          (market[t]!.priceMultiple / expectedM[t]!)
         : val.multiple * (market[t]!.priceMultiple / m0) * annualRent;
     marketValueY[t] = Math.max(0, mv);
   }

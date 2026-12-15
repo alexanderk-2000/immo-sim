@@ -46,6 +46,27 @@ describe('PathStatic', () => {
   });
 });
 
+describe("'growth' valuation with market risk", () => {
+  it('scales the trend value by M_t / E[M_t]; equals the trend on the expected path', () => {
+    const m = expected();
+    const det = simulatePath(base, m);
+    // Expected path: ratio exactly 1 → pure trend (price − inventory) × 1.02^t.
+    expect(det.years[3]!.marketValue).toBeCloseTo(242_000 * 1.02 ** 4, 6);
+    const shocked = m.map((y, t) => (t === 3 ? { ...y, priceMultiple: y.priceMultiple * 0.8 } : y));
+    const r = simulatePath(base, shocked);
+    expect(r.years[3]!.marketValue).toBeCloseTo(0.8 * det.years[3]!.marketValue, 6);
+    expect(r.years[4]!.marketValue).toBe(det.years[4]!.marketValue);
+    // With a custom initial multiple the reference path starts there as well.
+    const m0 = marketYearsFromPaths(
+      expectedMarketPath(base.simulation, { initialPriceMultiple: 22 }),
+      0,
+      2027,
+    );
+    const c = simulatePath(base, m0, { initialPriceMultiple: 22 });
+    expect(c.years[3]!.marketValue).toBeCloseTo(det.years[3]!.marketValue, 6);
+  });
+});
+
 describe('fullExitMatrix: false', () => {
   const mp = simulateMarketPaths(base.simulation, { paths: 6 });
   for (const p of [0, 3, 5]) {

@@ -224,7 +224,7 @@ describe('decisions', () => {
     const ann = view(g).upcoming.find((e) => e.kind === 'annual');
     expect(ann?.kind).toBe('annual');
     const r = playTo(
-      decide(g, 'annual:2031', { kind: 'annual', mode: 'refinance', targetLtv: 0.8, term: 10 }),
+      decide(g, 'annual:2031', { kind: 'annual', mode: 'refinance', targetLtv: 0.95, term: 10 }),
       7,
     );
     const h = playTo(decide(g, 'annual:2031', { kind: 'annual', mode: 'hold' }), 7);

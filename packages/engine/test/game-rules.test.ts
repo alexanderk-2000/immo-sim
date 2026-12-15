@@ -128,7 +128,7 @@ describe('resolveRules', () => {
               { kind: 'year', op: '<=', value: 6 },
             ],
           },
-          then: { kind: 'cashOutRefinance', targetLtv: 0.8 },
+          then: { kind: 'cashOutRefinance', targetLtv: 0.95 },
         },
       ],
       scenario(),

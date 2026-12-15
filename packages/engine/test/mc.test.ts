@@ -304,9 +304,11 @@ describe('summarizeMonteCarlo', () => {
 
   it('ranks drivers and finds quantile paths', () => {
     expect(sm.spearman.map((x) => x.name).sort()).toEqual([...MC_DRIVERS].sort());
-    // The ETF return dominates the VOFI difference when the property value is deterministic (growth valuation).
+    // ETF return and the exit price multiple drive the VOFI difference.
     expect(sm.spearman[0]!.name).toBe('etfReturn');
-    expect(sm.spearman[0]!.rho).toBeLessThan(-0.8);
+    expect(sm.spearman[0]!.rho).toBeLessThan(-0.5);
+    const multiple = sm.spearman.find((x) => x.name === 'terminalMultiple')!;
+    expect(multiple.rho).toBeGreaterThan(0.3);
     const adv = (i: number) => r.terminalWealthProperty[i]! - r.terminalWealthEtf[i]!;
     expect(adv(sm.pathAtP10)).toBeLessThan(adv(sm.pathAtP50));
     expect(adv(sm.pathAtP50)).toBeLessThan(adv(sm.pathAtP90));
@@ -314,6 +316,13 @@ describe('summarizeMonteCarlo', () => {
     const s2 = summarizeMonteCarlo(shard, base, { tornado: [] });
     expect(s2.pathAtP50).toBeGreaterThanOrEqual(100);
     expect(s2.pathAtP50).toBeLessThan(140);
+  });
+
+  it("'growth' valuation carries market risk through the price multiple", () => {
+    expect(sm.terminal.property.p90 - sm.terminal.property.p10).toBeGreaterThan(50_000);
+    // P50 stays close to the deterministic value (ratio M_t / E[M_t] has median ≈ 1).
+    const det = simulateDeterministicDetailed(base).summary.terminalWealthProperty;
+    expect(Math.abs(sm.terminal.property.p50 / det - 1)).toBeLessThan(0.05);
   });
 
   it('P50 is close to the deterministic base case for low-volatility settings', () => {
