@@ -61,6 +61,15 @@ export function withPrice(
     inventoryValue: Math.min(input.purchase.inventoryValue, price),
   };
   const next: ScenarioInput = { ...input, purchase };
+  // The property's market value does not depend on what the buyer pays: anchor the growth path at the
+  // offer's value, so a lower price shows up as a gain at exit (not only as a higher rent yield).
+  const val = input.exit.valuation;
+  if (val.mode === 'growth' && val.initialMarketValue === undefined) {
+    next.exit = {
+      ...input.exit,
+      valuation: { ...val, initialMarketValue: oldPrice - input.purchase.inventoryValue },
+    };
+  }
 
   let factor = 1;
   if (mode === 'keepLtv') {

@@ -44,6 +44,23 @@ const linearRunner =
     metrics({ terminalWealthProperty: [k - input.purchase.price], terminalWealthEtf: [0] });
 
 describe('withPrice', () => {
+  it('anchors growth valuation at the offer value, so a cheaper purchase gains at exit', () => {
+    expect(base.exit.valuation.mode).toBe('growth');
+    const cheap = withPrice(base, 200_000);
+    const v = cheap.exit.valuation;
+    expect(v.mode === 'growth' && v.initialMarketValue).toBe(
+      base.purchase.price - base.purchase.inventoryValue,
+    );
+    const yearsBase = simulateDeterministicDetailed(base).years;
+    const yearsCheap = simulateDeterministicDetailed(cheap).years;
+    expect(yearsCheap[0]!.marketValue).toBeCloseTo(yearsBase[0]!.marketValue, 6);
+    const explicit = withPrice(withPrice(base, 200_000), 150_000);
+    const ev = explicit.exit.valuation;
+    expect(ev.mode === 'growth' && ev.initialMarketValue).toBe(
+      base.purchase.price - base.purchase.inventoryValue,
+    );
+  });
+
   it('scales incidental costs via rates and keeps the LTV by default', () => {
     const s = withPrice(base, 300_000);
     const a0 = computeAcquisitionCosts(base);

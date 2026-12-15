@@ -595,7 +595,7 @@ export function simulatePath(
     annualRentY[t] = annualRent;
     const mv =
       val.mode === 'growth'
-        ? acq.realEstatePrice * (1 + val.annualAppreciation) ** (t + 1)
+        ? (val.initialMarketValue ?? acq.realEstatePrice) * (1 + val.annualAppreciation) ** (t + 1)
         : val.multiple * (market[t]!.priceMultiple / m0) * annualRent;
     marketValueY[t] = Math.max(0, mv);
   }

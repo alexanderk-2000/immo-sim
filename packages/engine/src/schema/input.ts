@@ -255,7 +255,12 @@ export const exitSchema = z.object({
   valuation: z.discriminatedUnion('mode', [
     /** Price = multiple × annual net cold rent. */
     z.object({ mode: z.literal('multiple'), multiple: positive }),
-    z.object({ mode: z.literal('growth'), annualAppreciation: rate }),
+    z.object({
+      mode: z.literal('growth'),
+      annualAppreciation: rate,
+      /** Market value of the property (excl. inventory) at purchase; default = purchase price − inventory. */
+      initialMarketValue: positive.optional(),
+    }),
   ]),
 });
 

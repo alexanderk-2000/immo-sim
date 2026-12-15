@@ -547,12 +547,22 @@ export function ExitSection() {
           }
         />
         {mode === 'growth' ? (
-          <NumField
-            path={['exit', 'valuation', 'annualAppreciation']}
-            label="Wertsteigerung"
-            unit="% p. a."
-            scale={100}
-          />
+          <>
+            <NumField
+              path={['exit', 'valuation', 'annualAppreciation']}
+              label="Wertsteigerung"
+              unit="% p. a."
+              scale={100}
+            />
+            <NumField
+              path={['exit', 'valuation', 'initialMarketValue']}
+              label="Marktwert bei Kauf (ohne Inventar)"
+              unit="€"
+              optional
+              placeholder="= Kaufpreis − Inventar"
+              hint="Leer = Kaufpreis. Abweichender Wert bildet einen Kauf unter/über Marktwert ab."
+            />
+          </>
         ) : (
           <NumField
             path={['exit', 'valuation', 'multiple']}
