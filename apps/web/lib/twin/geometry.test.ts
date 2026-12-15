@@ -51,7 +51,12 @@ describe('polygonArea', () => {
     expect(polygonArea(l)).toBeCloseTo(18, 10);
   });
   it('returns 0 for degenerate input', () => {
-    expect(polygonArea([[0, 0], [1, 1]])).toBe(0);
+    expect(
+      polygonArea([
+        [0, 0],
+        [1, 1],
+      ]),
+    ).toBe(0);
   });
   it('centroid of a rectangle is its centre', () => {
     const [cx, cy] = polygonCentroid(rect(4, 2, 1, 1));
@@ -105,7 +110,10 @@ describe('snapWalls', () => {
     expect(b.exterior).toBe(true);
   });
   it('keeps walls on different levels apart', () => {
-    const res = snapWalls([wall('a', [0, 0], [4, 0]), { ...wall('b', [0, 0], [4, 0]), levelId: 'L1' }]);
+    const res = snapWalls([
+      wall('a', [0, 0], [4, 0]),
+      { ...wall('b', [0, 0], [4, 0]), levelId: 'L1' },
+    ]);
     expect(res.walls).toHaveLength(2);
   });
 });
@@ -160,7 +168,9 @@ describe('wallSegments', () => {
       2.5,
     );
     // full pieces 0–0.5, 1.5–3, 4–5; lintel over door; parapet + lintel at window
-    expect(segs.filter((s) => s.bottom === 0 && s.top === 2.5).map((s) => [s.start, s.end])).toEqual([
+    expect(
+      segs.filter((s) => s.bottom === 0 && s.top === 2.5).map((s) => [s.start, s.end]),
+    ).toEqual([
       [0, 0.5],
       [1.5, 3],
       [4, 5],

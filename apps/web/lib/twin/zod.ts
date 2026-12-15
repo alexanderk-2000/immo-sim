@@ -4,4 +4,4 @@
  * @anthropic-ai/sdk's zod helpers use). Replace with `export { z } from 'zod'` once `zod` is
  * added to apps/web/package.json.
  */
-export { z } from '../../../../packages/engine/node_modules/zod';
+export { z } from 'zod';

@@ -1,6 +1,6 @@
 // `vitest` is a devDependency of the engine only and not resolvable from apps/web; import the
 // engine's copy by path so both tsc and the runner resolve the same module.
-import { describe, expect, it } from '../../../../packages/engine/node_modules/vitest';
+import { describe, expect, it } from 'vitest';
 import { berlinEtw2Zi, type ScenarioInputRaw } from '@immo-sim/engine';
 import { applyProposals, coerceValue } from './apply';
 import { currentValue, fieldLabel, findField, formatFieldValue } from './fields';
@@ -62,7 +62,9 @@ describe('applyProposals', () => {
 
   it('reports unknown paths without applying them', () => {
     const { scenario, errors } = applyProposals(berlinEtw2Zi, [p('purchase.foo', 1)]);
-    expect(errors).toEqual([{ path: 'purchase.foo', message: expect.stringContaining('Unbekannt') }]);
+    expect(errors).toEqual([
+      { path: 'purchase.foo', message: expect.stringContaining('Unbekannt') },
+    ]);
     expect(scenario).toEqual(berlinEtw2Zi);
   });
 
@@ -79,7 +81,9 @@ describe('applyProposals', () => {
       livingArea: 70,
     });
     expect(scenario.property.units[1]!.lease.currentMonthlyColdRent).toBe(700);
-    expect(errors).toEqual([{ path: 'property.livingArea', message: expect.stringContaining('≠') }]);
+    expect(errors).toEqual([
+      { path: 'property.livingArea', message: expect.stringContaining('≠') },
+    ]);
   });
 
   it('builds a valid MFH when total area is accepted as well', () => {
@@ -139,7 +143,9 @@ describe('applyProposals', () => {
     ]);
     expect(errors).toEqual([]);
     expect(scenario.property.units[0]!.lease.contract).toEqual({ type: 'index' });
-    const g = applyProposals(berlinEtw2Zi, [p('property.units.0.lease.contract.type', 'graduated')]);
+    const g = applyProposals(berlinEtw2Zi, [
+      p('property.units.0.lease.contract.type', 'graduated'),
+    ]);
     expect(g.errors).toHaveLength(1);
   });
 

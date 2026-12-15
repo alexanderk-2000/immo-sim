@@ -4,7 +4,9 @@ import { resizedSize } from './image-resize';
 
 describe('mapConditionToLife', () => {
   it('uses the band default without estimates', () => {
-    expect(mapConditionToLife({ type: 'heating', condition: 'mittel', evidence: { note: '' } })).toMatchObject({
+    expect(
+      mapConditionToLife({ type: 'heating', condition: 'mittel', evidence: { note: '' } }),
+    ).toMatchObject({
       remainingLifeYears: 7,
       ageYears: 13,
     });
@@ -12,7 +14,12 @@ describe('mapConditionToLife', () => {
   it('derives remaining life from age, clamped to the condition band', () => {
     // windows: 30 y; schlecht band 0–6 y; 10 y old would give 20 → clamped to 6
     expect(
-      mapConditionToLife({ type: 'windows', condition: 'schlecht', estimatedAgeYears: 10, evidence: { note: '' } }),
+      mapConditionToLife({
+        type: 'windows',
+        condition: 'schlecht',
+        estimatedAgeYears: 10,
+        evidence: { note: '' },
+      }),
     ).toMatchObject({ remainingLifeYears: 6, ageYears: 10 });
   });
   it('clamps an explicit estimate into the band', () => {
@@ -29,7 +36,13 @@ describe('mapConditionToLife', () => {
 
 describe('applyAssessments', () => {
   const existing = [
-    { type: 'windows' as const, ageYears: 1, remainingLifeYears: 29, renewalCostPerSqm: 90, costShare: 1 },
+    {
+      type: 'windows' as const,
+      ageYears: 1,
+      remainingLifeYears: 29,
+      renewalCostPerSqm: 90,
+      costShare: 1,
+    },
   ];
   it('updates existing entries, keeps costs and appends missing types; worst condition wins', () => {
     const out = applyAssessments(existing, [
