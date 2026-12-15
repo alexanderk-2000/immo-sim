@@ -1,4 +1,4 @@
-import type { ConfigMeta, Versioned } from '../config/meta';
+import type { ConfigMeta, Versioned } from '../meta';
 
 export type FixedTerm = 5 | 10 | 15;
 export type LoanTerm = FixedTerm | 'variable';

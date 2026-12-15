@@ -10,14 +10,14 @@ import {
   type MonteCarloSummary,
   type ScenarioInput,
 } from '@immo-sim/engine';
-import { FanChart, LineChart } from '@/components/charts';
+import { LineChart } from '@/components/charts';
 import { InvalidScenario } from '@/components/results/invalid-scenario';
 import { btnClass } from '@/components/results/scenario-tabs';
 import { formatEur, formatNum, formatPct } from '@/lib/format';
-import { disposeMcWorkers, runMonteCarloInWorkers } from '@/lib/mc-client';
+import { disposeMcWorkers, runMonteCarloInWorkers, warmUpMcWorkers } from '@/lib/mc-client';
 import { pathKey } from '@/lib/paths';
 import { useScenarios } from '@/lib/scenario-store';
-import { BinnedHistogram, TornadoChart } from './mc-charts';
+import { BinnedHistogram, SignedFanChart, TornadoChart } from './mc-charts';
 
 const DRIVER_LABELS: Record<McDriver, string> = {
   interestAtRefix: 'Marktzins bei Ende der Zinsbindung (Ø)',
@@ -105,6 +105,14 @@ export default function MonteCarloPage() {
     },
     [],
   );
+
+  // Warm up the worker pool once per page visit with the first valid scenario.
+  const warmed = useRef(false);
+  useEffect(() => {
+    if (warmed.current || !store.hydrated || !parsed.success) return;
+    warmed.current = true;
+    warmUpMcWorkers(parsed.data);
+  }, [store.hydrated, parsed]);
 
   if (!store.hydrated) return <p className="text-slate-500">Lade Szenario …</p>;
 
@@ -391,7 +399,15 @@ function Results({
         />
       </dl>
 
-      <Section id="terminal-h" title="Endvermögen nach Steuern im Verkaufsjahr">
+      <Section
+        id="terminal-h"
+        title="Endvermögen nach Steuern im Verkaufsjahr"
+        note={
+          t.property.sd < 1e-6 * Math.max(1, Math.abs(t.property.mean))
+            ? 'Hinweis: Das Endvermögen der Immobilie streut hier nicht, weil der Marktwert mit fester Wertsteigerung („growth“) angesetzt ist und die laufenden Cashflows im VOFI-Vergleich vom ETF-Investor gespiegelt werden. Die Unsicherheit steckt dann vollständig in der Differenz. Für einen marktabhängigen Wert den Wertansatz „Kaufpreisfaktor“ wählen.'
+            : undefined
+        }
+      >
         <div className="overflow-x-auto">
           <table className="w-full text-sm tabular-nums">
             <thead>
@@ -444,10 +460,14 @@ function Results({
           title="Nettovermögen in der Immobilie"
           note="Marktwert − Restschuld; Bänder P5–P95 und P25–P75, Linie = Median."
         >
-          <FanChart ariaLabel="Fächerdiagramm Nettovermögen" x={x} bands={bands(s.fan.netWorth)} />
+          <SignedFanChart
+            ariaLabel="Fächerdiagramm Nettovermögen"
+            x={x}
+            bands={bands(s.fan.netWorth)}
+          />
         </Section>
         <Section id="fan-debt-h" title="Restschuld">
-          <FanChart
+          <SignedFanChart
             ariaLabel="Fächerdiagramm Restschuld"
             x={x}
             bands={bands(s.fan.outstandingDebt)}
@@ -458,7 +478,7 @@ function Results({
           title="Kumulierte Liquidität nach Steuern"
           note="Werte unter 0 bedeuten Nachschuss aus privaten Mitteln."
         >
-          <FanChart
+          <SignedFanChart
             ariaLabel="Fächerdiagramm kumulierte Liquidität"
             x={x}
             bands={bands(s.fan.cumulativeLiquidity)}

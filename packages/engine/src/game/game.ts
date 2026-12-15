@@ -11,7 +11,7 @@ import { runMonteCarlo } from '../mc/run';
 import type { ScenarioInput } from '../schema/input';
 import type { YearState } from '../schema/output';
 import { pathAtQuantile } from '../stats';
-import { GAME_ASSUMPTIONS, type FixedTerm, type LoanTerm } from './assumptions';
+import { GAME_ASSUMPTIONS, type FixedTerm, type LoanTerm } from '../config/defaults/game';
 import { historicalMarket } from './history';
 import {
   compilePlan,

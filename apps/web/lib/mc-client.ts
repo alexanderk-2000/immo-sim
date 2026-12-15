@@ -155,3 +155,22 @@ export function runMonteCarloInWorkers(
     });
   });
 }
+
+/**
+ * Starts the worker pool and runs a tiny job in each worker so that module loading and JIT warm-up are done before
+ * the user starts the first real run. Results are discarded.
+ */
+export function warmUpMcWorkers(input: ScenarioInput, paths = 10_000): void {
+  const n = defaultWorkerCount(paths);
+  getPool(n).forEach((w) => {
+    if (!w.onmessage) w.onmessage = () => {};
+    const req: McWorkerRequest = {
+      id: nextId++,
+      input,
+      paths: 60,
+      seed: input.simulation.seed,
+      pathRange: [0, 60],
+    };
+    w.postMessage(req);
+  });
+}

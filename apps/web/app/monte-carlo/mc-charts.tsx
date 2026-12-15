@@ -111,3 +111,86 @@ export function TornadoChart({ rows, ...rest }: ChartBaseProps & { rows: readonl
   );
   return <EChart option={option} {...rest} />;
 }
+
+export interface FanBands {
+  p5: readonly number[];
+  p25: readonly number[];
+  p50: readonly number[];
+  p75: readonly number[];
+  p95: readonly number[];
+}
+
+/**
+ * Fan chart for series that may be negative: stacks with `stackStrategy: 'all'` (the default 'samesign' stacking
+ * of ECharts breaks bands that cross zero, e.g. cumulative liquidity).
+ */
+export function SignedFanChart({
+  x,
+  bands,
+  yUnit = '€',
+  ...rest
+}: ChartBaseProps & { x: ReadonlyArray<number | string>; bands: FanBands; yUnit?: string }) {
+  const option = useMemo<EChartsOption>(() => {
+    const diff = (a: readonly number[], b: readonly number[]) => a.map((v, i) => v - (b[i] ?? 0));
+    const band = (name: string, data: number[], color: string) => ({
+      name,
+      type: 'line' as const,
+      stack: 'fan',
+      stackStrategy: 'all' as const,
+      data,
+      showSymbol: false,
+      lineStyle: { width: 0 },
+      itemStyle: { color },
+      areaStyle: { color, opacity: 0.9 },
+      tooltip: { show: false },
+    });
+    return baseOption({
+      legend: { top: 0, data: ['P5–P95', 'P25–P75', 'Median (P50)'] },
+      tooltip: {
+        trigger: 'axis',
+        formatter: (params) => {
+          const first = Array.isArray(params) ? params[0] : params;
+          const i = first?.dataIndex ?? 0;
+          const row = (l: string, a: readonly number[]) =>
+            `${l}: <b>${fmtValue(Math.round(a[i] ?? NaN))} ${yUnit}</b>`;
+          return [
+            `Jahr ${x[i]}`,
+            row('P95', bands.p95),
+            row('P75', bands.p75),
+            row('P50', bands.p50),
+            row('P25', bands.p25),
+            row('P5', bands.p5),
+          ].join('<br/>');
+        },
+      },
+      xAxis: { type: 'category', data: [...x], boundaryGap: false },
+      yAxis: { type: 'value', axisLabel: { formatter: (v: number) => fmtAxis(v) } },
+      series: [
+        {
+          name: 'base',
+          type: 'line',
+          stack: 'fan',
+          stackStrategy: 'all',
+          data: [...bands.p5],
+          showSymbol: false,
+          lineStyle: { width: 0 },
+          tooltip: { show: false },
+        },
+        band('P5–P95', diff(bands.p25, bands.p5), '#bae6fd'),
+        band('P25–P75', diff(bands.p50, bands.p25), '#7dd3fc'),
+        band('P25–P75 ', diff(bands.p75, bands.p50), '#7dd3fc'),
+        band('P5–P95 ', diff(bands.p95, bands.p75), '#bae6fd'),
+        {
+          name: 'Median (P50)',
+          type: 'line',
+          data: [...bands.p50],
+          showSymbol: false,
+          lineStyle: { width: 2.5, color: '#0c4a6e' },
+          itemStyle: { color: '#0c4a6e' },
+          z: 5,
+        },
+      ],
+    });
+  }, [x, bands, yUnit]);
+  return <EChart option={option} {...rest} />;
+}

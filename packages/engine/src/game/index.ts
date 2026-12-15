@@ -1,5 +1,5 @@
 // Phase 3 – Spielmodus & Entscheidungen.
-export * from './assumptions';
+export * from '../config/defaults/game';
 export * from './rates';
 export * from './plan';
 export * from './history';

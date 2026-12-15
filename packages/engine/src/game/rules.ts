@@ -10,7 +10,7 @@ import { drawPathEvents } from '../mc/events';
 import { runMonteCarlo, type MonteCarloResult } from '../mc/run';
 import type { ScenarioInput } from '../schema/input';
 import { quantile } from '../stats';
-import type { FixedTerm, LoanTerm } from './assumptions';
+import type { FixedTerm, LoanTerm } from '../config/defaults/game';
 import { compilePlan, emptyPlan, periodInForce, type BaseContext, type Plan } from './plan';
 import { offeredRate } from './rates';
 

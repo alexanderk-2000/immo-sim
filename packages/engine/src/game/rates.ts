@@ -1,6 +1,6 @@
 import type { MarketYear } from '../engine/path';
 import type { ScenarioInput } from '../schema/input';
-import { GAME_ASSUMPTIONS, type LoanTerm } from './assumptions';
+import { GAME_ASSUMPTIONS, type LoanTerm } from '../config/defaults/game';
 
 /** Bank margin over the model market rate: the scenario's (follow-up mode 'model') or the game default. */
 export function bankMarginOf(input: ScenarioInput): number {

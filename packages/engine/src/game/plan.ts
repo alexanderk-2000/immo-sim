@@ -10,7 +10,7 @@ import { streamRng } from '../random/rng';
 import type { LeaseEvents } from '../rent/lease';
 import type { BuildingComponent, ScenarioInput } from '../schema/input';
 import { absoluteMonth } from '../util/date';
-import { GAME_ASSUMPTIONS, type FixedTerm, type LoanTerm } from './assumptions';
+import { GAME_ASSUMPTIONS, type FixedTerm, type LoanTerm } from '../config/defaults/game';
 import { offeredRate, scenarioFollowUpRate } from './rates';
 
 /**
